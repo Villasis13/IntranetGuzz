@@ -174,16 +174,22 @@
                             <fieldset>
                                 <legend>Contenido del Reporte</legend>
                                 <div class="row align-items-center">
-                                    <div class="col-md-4">
-                                        <div class="form-check form-switch mb-2 mb-md-0">
+                                    <div class="col-md-8 d-flex flex-wrap gap-4 mb-3 mb-md-0">
+                                        <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" checked id="Ingresos" name="Ingresos" value="Ingresos">
                                             <label class="form-check-label fw-600" for="Ingresos">Ingresos</label>
                                         </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-check form-switch mb-3 mb-md-0">
+                                        <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" id="Egresos" name="Egresos" value="Egresos">
                                             <label class="form-check-label fw-600" for="Egresos">Egresos</label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" checked id="Gastos" name="Gastos" value="Gastos">
+                                            <label class="form-check-label fw-600" for="Gastos" style="color:#c2410c;">Gastos de empresa</label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="Caja" name="Caja" value="Caja">
+                                            <label class="form-check-label fw-600" for="Caja">Caja (Apertura / Cierre)</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4">

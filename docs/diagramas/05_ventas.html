@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de Ventas</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#9aa3b2;
+    --user:#e8f0fe; --user-b:#2f6fdb;
+    --sys:#efe9fb; --sys-b:#7048c8;
+    --ask:#fff4d6; --ask-b:#d39b00;
+    --stop:#fde8e8; --stop-b:#d33a3a;
+    --ok:#e5f6ec; --ok-b:#1f9d55;
+    --warn:#fff0e0; --warn-b:#e07a10;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:22px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+  section{background:var(--card);border:1px solid #e3e6eb;border-radius:14px;padding:24px 22px;margin:22px 0}
+  .sec-num{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  nav.toc a{background:var(--card);border:1px solid #d9dde3;border-radius:999px;padding:6px 14px;color:var(--ink);text-decoration:none;font-size:14px}
+  nav.toc a:hover{border-color:var(--user-b)}
+
+  .flow{margin-top:18px}
+  .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center}
+  .main{display:flex;justify-content:center}
+  .side{display:flex;align-items:center;gap:10px}
+  .node{position:relative;width:100%;max-width:420px;border:2px solid;border-radius:10px;padding:12px 16px;background:#fff}
+  .node .who{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
+  .node .n{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .node small{display:block;color:var(--muted);margin-top:4px;font-size:13.5px}
+  .node ul{margin:6px 0 0 18px;padding:0;font-size:14.5px}
+  .node.start{background:var(--ok);border-color:var(--ok-b);border-radius:999px;text-align:center;font-weight:600}
+  .node.user{background:var(--user);border-color:var(--user-b)} .node.user .who{color:var(--user-b)}
+  .node.sys{background:var(--sys);border-color:var(--sys-b)} .node.sys .who{color:var(--sys-b)}
+  .node.stop{background:var(--stop);border-color:var(--stop-b);max-width:340px;font-size:14.5px} .node.stop .who{color:var(--stop-b)}
+  .node.warn{background:var(--warn);border-color:var(--warn-b);max-width:340px;font-size:14.5px} .node.warn .who{color:var(--warn-b)}
+  .node.good{background:var(--ok);border-color:var(--ok-b);max-width:340px;font-size:14.5px} .node.good .who{color:var(--ok-b)}
+  .ask{position:relative;width:100%;max-width:420px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;
+       padding:14px 64px;font-weight:600;background:var(--ask-b);
+       clip-path:polygon(14% 0,86% 0,100% 50%,86% 100%,14% 100%,0 50%)}
+  .ask::before{content:"";position:absolute;inset:2px;background:var(--ask);clip-path:inherit;z-index:0}
+  .ask span{position:relative;z-index:1}
+  .ask em{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9a7000;margin-bottom:2px}
+  .ask-wrap{position:relative;width:100%;max-width:420px}
+  .ask-wrap .n{position:absolute;left:-2px;top:-10px;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  .branch{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+  .branch::after{content:"";width:34px;border-top:2px dashed var(--stop-b)}
+  .branch.no{color:var(--stop-b)}
+  .branch.w{color:var(--warn-b)} .branch.w::after{border-color:var(--warn-b)}
+  .branch.g{color:var(--ok-b)} .branch.g::after{border-color:var(--ok-b)}
+  .arrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+  .arrow > div{display:flex;flex-direction:column;align-items:center}
+  .arrow .ln{width:2px;height:26px;background:var(--line)}
+  .arrow .hd{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--line)}
+  .arrow .lbl{font-size:12.5px;font-weight:700;color:var(--ok-b);background:var(--card);padding:0 6px;margin:2px 0}
+  .tip{margin-top:10px;font-size:14px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid #e3e6eb;border-radius:10px;padding:14px;background:#fbfbfc}
+  .card h3{margin:0 0 4px;font-size:16px}
+  .card p{margin:0;font-size:14.5px;color:var(--muted)}
+  .card .big{font-size:22px;font-weight:700;color:var(--ink)}
+  .card.c-ok{border-left:5px solid var(--ok-b)}
+  .card.c-warn{border-left:5px solid var(--warn-b)}
+  .card.c-stop{border-left:5px solid var(--stop-b)}
+  .card.c-user{border-left:5px solid var(--user-b)}
+  .card.c-sys{border-left:5px solid var(--sys-b)}
+  .card.c-gold{border-left:5px solid #C9A227}
+
+  table.ex{border-collapse:collapse;width:100%;max-width:640px;margin-top:10px;font-size:14.5px}
+  table.ex td,table.ex th{border:1px solid #e3e6eb;padding:7px 10px;text-align:left}
+  table.ex th{background:#f2f4f7}
+  table.ex td.r{text-align:right;font-variant-numeric:tabular-nums}
+  table.ex tr.hl td{background:var(--warn)}
+  table.ex tr.ok td{background:var(--ok)}
+  dl.gl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 16px;margin:12px 0 0}
+  dl.gl dt{font-weight:700}
+  dl.gl dd{margin:0;color:var(--muted)}
+  .note{border-left:4px solid var(--user-b);background:var(--user);padding:10px 14px;border-radius:6px;font-size:14.5px;margin-top:14px}
+  .badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700;color:#fff}
+
+  @media (max-width:720px){
+    .step,.arrow{grid-template-columns:1fr}
+    .arrow > div:nth-child(2){display:none}
+    .side{margin:10px 0 0 22px}
+    .ask{padding:14px 48px}
+    dl.gl{grid-template-columns:1fr}
+    dl.gl dd{margin-bottom:8px}
+  }
+  @media print{
+    body{background:#fff} section{break-inside:avoid-page;border-color:#ccc} nav.toc{display:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>¿Cómo funcionan las ventas?</h1>
+  <p class="lead">Además de prestar dinero, el negocio puede <b>vender productos</b> a sus clientes (por ejemplo, un bien que quedó en poder de la empresa). El cliente puede pagar todo de una vez o <b>en partes</b>. Cada pago entra a la caja.</p>
+
+  <nav class="toc">
+    <a href="#venta">1. Registrar una venta</a>
+    <a href="#pagos">2. Cobrar lo que falta</a>
+    <a href="#ejemplo">3. Ejemplo con números</a>
+    <a href="#palabras">4. Palabras clave</a>
+  </nav>
+
+  <!-- ===================== 1. VENTA ===================== -->
+  <section id="venta">
+    <span class="sec-num">PARTE 1</span>
+    <h2>Registrar una venta</h2>
+    <p class="lead">Se hace en el menú <b>Ventas</b>.</p>
+    <div class="flow">
+      <div class="step"><div class="main"><div class="node start">INICIO: un cliente quiere comprar un producto</div></div><div></div></div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">1</span><div class="ask"><span><em>Pregunta</em>¿La caja del día está abierta?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span>La pantalla muestra <b>“¡Caja cerrada!”</b>. Primero hay que abrir la caja.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">2</span><span class="who">Persona que atiende</span>Busca al cliente por su <b>DNI</b>.</div></div>
+        <div class="side"><span class="branch no">NO EXISTE</span><div class="node stop"><span class="who">Hay que registrarlo</span>Con el botón <b>“Nuevo cliente”</b> se registra primero y luego se vuelve a buscar.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">ENCONTRADO</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">3</span><span class="who">Persona que atiende</span>Escribe:
+          <ul>
+            <li><b>Producto</b> que se vende.</li>
+            <li><b>Precio de venta.</b></li>
+            <li><b>Pago</b>: cuánto entrega el cliente ahora.</li>
+          </ul>
+          Luego presiona <b>Guardar</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">4</span><div class="ask"><span><em>Pregunta</em>¿El pago es menor o igual al precio?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span><b>“Monto incorrecto.”</b> El cliente no puede pagar más de lo que cuesta el producto.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">5</span><span class="who">Sistema (todo de una vez)</span>
+          <ul>
+            <li>Guarda la venta.</li>
+            <li>Guarda el pago que hizo el cliente.</li>
+            <li><b>Suma ese pago a la caja.</b></li>
+          </ul></div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">6</span><div class="ask"><span><em>Pregunta</em>¿El cliente pagó el precio completo?</span></div></div></div>
+        <div class="side"><span class="branch w">NO</span><div class="node warn"><span class="who">Queda debiendo</span>La venta aparece en <b>“Ventas pendientes de pago”</b>. Lo que falta se cobra después (Parte 2).</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step"><div class="main"><div class="node start">FIN: venta pagada, aparece en “Ventas realizadas”</div></div><div></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. PAGOS ===================== -->
+  <section id="pagos">
+    <span class="sec-num">PARTE 2</span>
+    <h2>Cobrar lo que falta de una venta</h2>
+    <div class="flow">
+      <div class="step"><div class="main"><div class="node start">INICIO: el cliente vuelve a pagar</div></div><div></div></div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>En <b>Ventas → Ventas pendientes de pago</b>, presiona <b>Pagar</b> en la venta del cliente.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">2</span><span class="who">Sistema</span>Muestra los datos del cliente, el <b>precio</b> y cuánto <b>resta por pagar</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">3</span><span class="who">Persona que atiende</span>Escribe el <b>monto</b> que entrega el cliente y guarda.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">4</span><span class="who">Sistema</span>Guarda el pago y <b>lo suma a la caja</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">5</span><div class="ask"><span><em>Pregunta</em>¿Con este pago se completó el precio?</span></div></div></div>
+        <div class="side"><span class="branch w">NO</span><div class="node warn"><span class="who">Sigue pendiente</span>La venta sigue en “pendientes de pago” hasta el próximo pago. Se vuelve al paso 1.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step"><div class="main"><div class="node start">FIN: venta pagada</div></div><div></div></div>
+    </div>
+    <p class="tip">Con el botón <b>Pagos</b> de cada venta se ve la lista de todos los pagos que hizo el cliente por ese producto.</p>
+  </section>
+
+  <!-- ===================== 3. EJEMPLO ===================== -->
+  <section id="ejemplo">
+    <span class="sec-num">PARTE 3</span>
+    <h2>Ejemplo con números</h2>
+    <p class="lead">Se vende un <b>celular</b> a <b>S/ 500</b>. El cliente paga en tres partes.</p>
+    <table class="ex">
+      <tr><th>Momento</th><th>Paga</th><th>Total pagado</th><th>Resta por pagar</th><th>Situación</th></tr>
+      <tr class="hl"><td>Día de la venta</td><td class="r">S/ 200</td><td class="r">S/ 200</td><td class="r">S/ 300</td><td>Pendiente de pago</td></tr>
+      <tr class="hl"><td>Una semana después</td><td class="r">S/ 100</td><td class="r">S/ 300</td><td class="r">S/ 200</td><td>Pendiente de pago</td></tr>
+      <tr class="ok"><td>Dos semanas después</td><td class="r">S/ 200</td><td class="r">S/ 500</td><td class="r">S/ 0</td><td><b>Pagada</b></td></tr>
+    </table>
+    <p class="tip">Cada uno de esos pagos entró a la caja del día en que se hizo.</p>
+  </section>
+
+  <!-- ===================== 4. GLOSARIO ===================== -->
+  <section id="palabras">
+    <span class="sec-num">PARTE 4</span>
+    <h2>Palabras clave</h2>
+    <dl class="gl">
+      <dt>Venta</dt><dd>Un producto que se le vende a un cliente registrado.</dd>
+      <dt>Precio de venta</dt><dd>Lo que cuesta el producto en total.</dd>
+      <dt>Pago</dt><dd>Dinero que entrega el cliente por la venta. Puede ser todo o una parte.</dd>
+      <dt>Venta pendiente</dt><dd>Venta en la que el cliente todavía debe una parte del precio.</dd>
+      <dt>Venta realizada</dt><dd>Venta totalmente pagada.</dd>
+    </dl>
+  </section>
+
+</div>
+</body>
+</html>

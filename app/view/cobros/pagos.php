@@ -302,5 +302,5 @@
     <?php require _VIEW_PATH_ . 'cobros/movimientos_prestamo.php'; ?>
 </div>
 
-<script src="<?php echo _SERVER_ . _JS_;?>domain.js"></script>
-<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>domain.js?v=<?= filemtime(_JS_ . 'domain.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js?v=<?= filemtime(_JS_ . 'prestamos.js') ?>"></script>

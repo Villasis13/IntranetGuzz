@@ -9,7 +9,7 @@ define('_DB_', 'guzz_bd');
 define('_USER_DB_', 'root');
 define('_PASSWORD_DB_', '');
 define('_FULL_KEY_','ñklmqz');
-define('_TITLE_', 'Guzz E.I.R.L.');
+define('_TITLE_', 'Guzz');
 define('_STYLES_ALL_', 'styles/');
 define('_STYLES_ADMIN_', 'styles/admin/');
 define('_STYLES_LOGIN_', 'styles/login/');

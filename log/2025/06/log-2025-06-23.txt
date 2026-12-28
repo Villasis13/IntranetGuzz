@@ -1,0 +1,24 @@
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-23 10:25:38[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+

@@ -1,0 +1,28 @@
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 9[MESSAGGE]Creation of dynamic property Builder::$pdo is deprecated
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 49[MESSAGGE]Creation of dynamic property PrestamosController::$nav is deprecated
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 53[MESSAGGE]Undefined array key "dni_post"
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 23[MESSAGGE]Undefined variable $data_cliente
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 23[MESSAGGE]Attempt to read property "cliente_dni" on null
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 48[MESSAGGE]Undefined variable $data_cliente
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 48[MESSAGGE]Attempt to read property "id_cliente" on null
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable $data_cliente
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Attempt to read property "cliente_nombre" on null
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Undefined variable $data_cliente
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Attempt to read property "cliente_apellido_paterno" on null
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Undefined variable $data_cliente
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Attempt to read property "cliente_apellido_materno" on null
+
+2026-11-12 09:20:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 65[MESSAGGE]Undefined variable $data_cliente
+

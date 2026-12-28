@@ -1,3 +1,4 @@
+<?php require_once 'app/models/EtiquetasPrestamo.php'; ?>
 <!-- ACTUALIZAR DATOS DEL CLIENTE -->
 <div class="modal fade" id="gestionCliente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -113,6 +114,7 @@
                     </a>
                 </div>
             </div>
+            <?php require _VIEW_PATH_ . 'prestamos/avisos_recuperacion.php'; ?>
 
             <div class="row mb-1">
                 <div class="col-xl col-md-6 mb-4">
@@ -283,8 +285,15 @@
                                             }
                                             ?>
                                             <tr class="text-center">
-                                                <td style="color: <?= $style ?>">
+                                                <?php
+                                                // El buscador encuentra por nombre completo o por DNI
+                                                $nombre_completo_pc = trim($pc->cliente_nombre . ' ' . $pc->cliente_apellido_paterno . ' ' . $pc->cliente_apellido_materno);
+                                                ?>
+                                                <td style="color: <?= $style ?>; <?= EtiquetasPrestamo::borde($pc) ?>"
+                                                    data-search="<?= htmlspecialchars($nombre_completo_pc . ' ' . $pc->cliente_dni) ?>">
                                                     <?= htmlspecialchars($pc->cliente_nombre . ' ' . $pc->cliente_apellido_paterno) ?>
+                                                    <br><small class="text-muted">DNI: <?= htmlspecialchars($pc->cliente_dni) ?></small>
+                                                    <?php $badges_pc = EtiquetasPrestamo::badges($pc); if ($badges_pc): ?><br><?= $badges_pc ?><?php endif; ?>
                                                 </td>
 
                                                 <td style="color: <?= $style ?>; font-weight: bold;">
@@ -313,7 +322,7 @@
                                                     } elseif ($prestamo_vencido) {
                                                         // 🔴 A) PRÉSTAMO VENCIDO: hoy pasó la fecha final real (última cuota programada)
                                                         ?>
-                                                        <button onclick="preguntar('¿El préstamo ya venció, desea convertirlo a un préstamo antiguo?', 'cambiar_prestamo_a_antiguo', 'Sí, convertir', 'Cancelar', <?= $pc->id_prestamos ?>)"
+                                                        <button onclick="preguntar('¿El préstamo ya venció, desea pasarlo a recuperación (cartera morosa)?', 'cambiar_prestamo_a_antiguo', 'Sí, convertir', 'Cancelar', <?= $pc->id_prestamos ?>)"
                                                                 class="btn btn-sm btn-danger font-weight-bold shadow-sm"
                                                                 title="El plazo del préstamo terminó el <?= date('d/m/Y', strtotime($fecha_fin_pc)) ?> y aún tiene saldo.">
                                                             <i class="fa fa-ban"></i> Préstamo Vencido
@@ -322,6 +331,11 @@
                                                         <small class="text-muted" style="font-size: 0.75rem;">
                                                             Venció el <?= date('d/m/Y', strtotime($fecha_fin_pc)) ?>
                                                         </small>
+                                                        <br>
+                                                        <a href="<?= _SERVER_ ?>cobros/pagar/<?= $pc->id_prestamos ?>"
+                                                           class="btn btn-sm btn-outline-danger mt-1" style="white-space:nowrap">
+                                                            <i class="fa fa-money"></i> Cobrar
+                                                        </a>
                                                         <?php
 
                                                     } elseif ($diferencia_dias < 0) {
@@ -359,9 +373,22 @@
                                                         <span class="badge bg-success text-white p-2" style="font-size: 0.85em;">
                 <i class="fa fa-check-circle"></i> Al día
             </span>
+                                                        <br>
+                                                        <!-- Abono anticipado (p. ej. mensuales que pagan a quincena o fin de mes) -->
+                                                        <button onclick="window.location.href='<?= _SERVER_ ?>cobros/pagar/<?= $pc->id_prestamos ?>'"
+                                                                class="btn btn-sm btn-outline-success font-weight-bold mt-1"
+                                                                title="Registrar un pago o abono antes de la fecha de la cuota.">
+                                                            <i class="fa fa-money-bill-wave"></i> Cobrar / Abonar
+                                                        </button>
                                                         <?php
                                                     }
                                                     ?>
+                                                    <br>
+                                                    <a href="<?= _SERVER_ ?>Cobros/pagos/<?= $pc->id_prestamos ?>"
+                                                       class="btn btn-sm btn-outline-primary mt-1" style="white-space:nowrap"
+                                                       title="Ver el estado de cuenta: cronograma, pagos realizados y saldo">
+                                                        <i class="fa fa-file-text-o"></i> Estado de cuenta
+                                                    </a>
                                                 </td>
                                             </tr>
                                             <?php
@@ -379,6 +406,7 @@
                                     &nbsp;&nbsp;|&nbsp;&nbsp;
                                     <span style="color: green; font-weight: bold; font-size: 16px;">●</span>
                                     <span style="font-weight: bold; color: green;"> Por vencer</span>
+                                    <div class="mt-1"><?= EtiquetasPrestamo::leyenda() ?></div>
                                 </div>
                             </div>
 <!--                            <a href="cobros/inicio" class="btn btn-secondary mt-3">-->
@@ -397,7 +425,10 @@
                         <div class="card-body">
                             <div class="d-grid gap-3">
                                 <a href="<?= _SERVER_ ?>Prestamos/prestamos_antiguos" class="btn btn-secondary">
-                                    <i class="fa fa-history mr-2"></i> Préstamos Antiguos
+                                    <i class="fa fa-history mr-2"></i> Préstamos en Recuperación
+                                </a>
+                                <a href="<?= _SERVER_ ?>Reporte/estado_resultados" class="btn btn-secondary">
+                                    <i class="fa fa-line-chart mr-2"></i> Estado de Resultados y Cartera
                                 </a>
                                 <a href="<?= _SERVER_ ?>Ventas/inicio" class="btn btn-secondary">
                                     <i class="fa fa-eject mr-2"></i> Ventas a Plazo
@@ -476,9 +507,16 @@
     </div>
 </div>
 
-<script src="<?php echo _SERVER_ . _JS_;?>domain.js"></script>
-<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>domain.js?v=<?= filemtime(_JS_ . 'domain.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js?v=<?= filemtime(_JS_ . 'prestamos.js') ?>"></script>
 <script src="<?php echo _SERVER_ . _JS_;?>caja.js"></script>
 <script src="<?php echo _SERVER_ . _JS_;?>clientes.js"></script>
+<script>
+    // Guía en el buscador de Próximos Cobros (la tabla se inicializa en el footer, por eso "load")
+    window.addEventListener('load', function () {
+        var input = document.querySelector('#dataTable1_filter input');
+        if (input) input.setAttribute('placeholder', 'DNI o nombre del cliente');
+    });
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 

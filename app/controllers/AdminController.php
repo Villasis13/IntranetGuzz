@@ -30,7 +30,9 @@ class AdminController{
             $this->nav = new Navbar();
             $navs = $this->nav->listar_menus($this->encriptar->desencriptar($_SESSION['ru'],_FULL_KEY_));
             // Aplica el interés de los préstamos cuyo plazo venció con saldo (una vez por periodo)
+            // (y pasa a recuperación los que llevan 4 meses sin pagar)
             $this->cobros->aplicar_intereses_vencidos();
+            $avisos_recuperacion = $this->cobros->avisos_recuperacion();
             $num_clientes = $this->nav->num_clientes();
 
             $fecha = date("Y-m-d");

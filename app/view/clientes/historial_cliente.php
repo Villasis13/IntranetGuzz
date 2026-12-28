@@ -1,3 +1,4 @@
+<?php require_once 'app/models/EtiquetasPrestamo.php'; ?>
 <div class="container-fluid">
     <div class="card shadow mb-4">
         <div class="card-header bg-primary py-3">
@@ -66,6 +67,18 @@
                     <h5 class="m-0 font-weight-bold">
                         <i class="fa fa-file-invoice-dollar me-2"></i>Préstamos Realizados
                     </h5>
+                    <?php
+                    // Cancelados y anulados quedan ocultos: solo se muestran a pedido
+                    $prestamos_cerrados = 0;
+                    foreach ($prestamos_cliente as $pc) {
+                        if (in_array(intval($pc->prestamo_estado), [2, 4, 5])) $prestamos_cerrados++;
+                    }
+                    if ($prestamos_cerrados > 0): ?>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="btn_ver_cerrados"
+                                onclick="$('.prestamo-cerrado').toggle(); $(this).find('span').text($('.prestamo-cerrado:visible').length ? 'Ocultar' : 'Ver');">
+                            <i class="fa fa-history me-1"></i><span>Ver</span> préstamos cerrados (<?= $prestamos_cerrados ?>)
+                        </button>
+                    <?php endif; ?>
                 </div>
                 <hr>
                 <div class="card-body p-0">
@@ -88,11 +101,21 @@
 
 							<?php
 							foreach ($prestamos_cliente as $pc){
+								$es_cerrado = in_array(intval($pc->prestamo_estado), [2, 4, 5]);
 								?>
-                                <tr>
-                                    <td><?= date('d/m/Y', strtotime($pc->prestamo_fecha)) ?></td>
+                                <tr<?= $es_cerrado ? ' class="prestamo-cerrado" style="display:none;"' : '' ?>>
+                                    <td style="<?= EtiquetasPrestamo::borde($pc) ?>">
+                                        <?= date('d/m/Y', strtotime($pc->prestamo_fecha)) ?>
+                                        <?php $badges_h = EtiquetasPrestamo::badges($pc); if ($badges_h): ?><br><?= $badges_h ?><?php endif; ?>
+                                    </td>
                                     <td class="fw-bold">S/ <?= $pc->prestamo_monto ?></td>
-                                    <td>  <?= (!empty($pc->nombre_garante))? $pc->nombre_garante. " ". $pc->apellido_garante : "No hubo Garante en este prestamo." ?> </td>
+                                    <td>
+                                        <?php if (!empty($pc->prestamo_cancelado)) { ?>
+                                            <span class="text-muted">—</span>
+                                        <?php } else { ?>
+                                            <?= (!empty($pc->nombre_garante))? $pc->nombre_garante. " ". $pc->apellido_garante : "No hubo Garante en este prestamo." ?>
+                                        <?php } ?>
+                                    </td>
                                     <td><?= $pc->prestamo_tipo_pago ?></td>
                                     <td><?= $pc->prestamo_num_cuotas ?></td>
                                     <td><?= $pc->prestamo_interes ?>%</td>
@@ -104,7 +127,7 @@
 										} elseif ($pc->prestamo_estado == 2 || $pc->prestamo_estado == 4) {
 											echo '<span class="badge bg-primary">Cancelado</span>';
 										} elseif ($pc->prestamo_estado == 3) {
-											echo '<span class="badge bg-warning text-dark">P. Antiguo</span>';
+											echo '<span class="badge bg-warning text-dark">En recuperación</span>';
 										} elseif ($pc->prestamo_estado == 5) {
 											echo '<span class="badge bg-danger">Anulado</span>';
 										}
@@ -180,6 +203,11 @@
                                     <td class="align-middle"><?=$c->cliente_pareja ?: '--'?></td>
                                     <td class="align-middle">
                                         <div><?=$c->cliente_celular?></div>
+                                        <?php foreach (['cliente_celular2', 'cliente_celular3'] as $cel_extra): ?>
+                                            <?php if (!empty($c->$cel_extra)): ?>
+                                                <div class="text-muted"><small><?=$c->$cel_extra?></small></div>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
                                         <small class="text-info"><?=$c->cliente_correo ?: ''?></small>
                                     </td>
                                     <td class="align-middle">

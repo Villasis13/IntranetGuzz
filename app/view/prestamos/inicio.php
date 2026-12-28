@@ -46,6 +46,26 @@
                 </div>
 
                 <input type="hidden" id="id_cliente" name="id_cliente" value="<?= $data_cliente->id_cliente ?>">
+                <?php
+                // Cliente marcado como MOROSO: no se le presta sin autorización de administración / gerencia
+                $es_cliente_moroso = $data_cliente && intval($data_cliente->cliente_estado) === 0;
+                ?>
+                <input type="hidden" id="cliente_moroso" value="<?= $es_cliente_moroso ? '1' : '0' ?>">
+                <?php if ($es_cliente_moroso): ?>
+                    <div class="alert alert-danger d-flex align-items-start mb-4" role="alert" style="border-left: 8px solid #b91c1c;">
+                        <i class="fa fa-ban fa-3x me-3"></i>
+                        <div>
+                            <h4 class="alert-heading mb-1">CLIENTE MOROSO</h4>
+                            <p class="mb-1"><b><?= htmlspecialchars($data_cliente->cliente_nombre . ' ' . $data_cliente->cliente_apellido_paterno . ' ' . $data_cliente->cliente_apellido_materno) ?></b>
+                                (DNI <?= htmlspecialchars($data_cliente->cliente_dni) ?>) está registrado como <b>moroso</b>.</p>
+                            <?php if (!empty($motivos_moroso)): $ultimo_motivo = end($motivos_moroso); ?>
+                                <p class="mb-1"><small>Motivo registrado: <?= htmlspecialchars((string)($ultimo_motivo->cliente_historial_moroso_comentario ?? '')) ?></small></p>
+                            <?php endif; ?>
+                            <p class="mb-0">No se puede otorgar un préstamo <b>sin autorización de administración o gerencia</b>.
+                                Al registrar, se pedirá el usuario y la contraseña de un administrador.</p>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
                 <div class="row mb-4">
                     <div class="col-md-6">
@@ -100,7 +120,7 @@
                     <div id="div_cuotas" class="col-md-3">
                         <label id="label_cuotas_dias" class="form-label">Días a Pagar <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" name="prestamo_num_cuotas" id="prestamo_num_cuotas" min="1"
-                               max="31" value="1" onkeyup="validar_numeros(this.id)" oninput="calcular_cuota()">
+                               max="31" value="1" onkeyup="validar_numeros(this.id)" oninput="cambiar_proximo_cobro(); calcular_cuota()">
                         <!-- Semanal y Mensual fijan el número de cuotas: el campo queda de solo lectura -->
                         <small id="aviso_cuotas_fijas" class="text-muted d-block mt-1" style="display:none; font-size:0.75rem;">
                             <i class="fa fa-lock me-1"></i>
@@ -170,12 +190,23 @@
                     </div>
                 </div>
 
+                <?php require _VIEW_PATH_ . 'caja/campos_origen_dinero.php'; ?>
+
+                <!-- Garantía y garante: apagados por defecto, se habilitan con el check -->
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="check_garantia" onchange="toggle_garantia_garante()">
+                    <label class="form-check-label fw-bold" for="check_garantia">
+                        Registrar garantía / garante
+                    </label>
+                </div>
+
+                <div id="div_garantia_garante" style="display: none;">
                 <!-- Registro de la garantía -->
                 <div class="border rounded p-3 mb-4 bg-light">
                     <h6 class="fw-bold text-primary mb-3"><i class="fa fa-shield-alt me-1"></i> Garantía</h6>
                     <div class="row g-3">
                         <div class="col-md-3">
-                            <label for="garantia_tipo" class="form-label">Tipo de Garantía <span class="text-danger">*</span></label>
+                            <label for="garantia_tipo" class="form-label">Tipo de Garantía</label>
                             <select class="form-control" id="garantia_tipo" name="garantia_tipo" onchange="ajustar_campos_garantia()">
                                 <option value="">Seleccionar</option>
                                 <option value="Vehículo">Vehículo</option>
@@ -188,12 +219,12 @@
                             </select>
                         </div>
                         <div class="col-md-5">
-                            <label for="garantia_nombre" class="form-label">Nombre del Bien <span class="text-danger">*</span></label>
+                            <label for="garantia_nombre" class="form-label">Nombre del Bien</label>
                             <input type="text" class="form-control" id="garantia_nombre" name="garantia_nombre" maxlength="250"
                                    placeholder="Ej.: Motocicleta Honda XR150, Televisor LG 55&quot;">
                         </div>
                         <div class="col-md-4">
-                            <label for="garantia_estado" class="form-label">Estado del Bien <span class="text-danger">*</span></label>
+                            <label for="garantia_estado" class="form-label">Estado del Bien</label>
                             <select class="form-control" id="garantia_estado" name="garantia_estado">
                                 <option value="">Seleccionar</option>
                                 <option value="Nuevo">Nuevo</option>
@@ -210,7 +241,7 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label for="garantia_valor_real" class="form-label">Valor Real <span class="text-danger">*</span></label>
+                            <label for="garantia_valor_real" class="form-label">Valor Real</label>
                             <div class="input-group">
                                 <span class="input-group-text">S/</span>
                                 <input type="text" class="form-control" id="garantia_valor_real" name="garantia_valor_real"
@@ -218,7 +249,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <label for="garantia_valor_asignado" class="form-label">Valor Asignado como Garantía <span class="text-danger">*</span></label>
+                            <label for="garantia_valor_asignado" class="form-label">Valor Asignado como Garantía</label>
                             <div class="input-group">
                                 <span class="input-group-text">S/</span>
                                 <input type="text" class="form-control" id="garantia_valor_asignado" name="garantia_valor_asignado"
@@ -227,29 +258,39 @@
                         </div>
                     </div>
 
+                    <!-- Fotos del estado del bien -->
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-12">
+                            <label for="garantia_fotos" class="form-label"><i class="fa fa-camera me-1"></i> Fotos del estado del bien</label>
+                            <input type="file" class="form-control" id="garantia_fotos" name="garantia_fotos[]" multiple
+                                   accept="image/jpeg,image/png,image/webp,application/pdf">
+                            <small class="text-muted">Puede subir varias fotos (JPG, PNG, WEBP o PDF, hasta 10 MB cada una).</small>
+                        </div>
+                    </div>
+
                     <!-- Solo para vehículos -->
                     <div id="div_garantia_vehiculo" class="row g-3 mt-1" style="display: none;">
                         <div class="col-md-3">
-                            <label for="garantia_placa" class="form-label">Placa <span class="text-danger">*</span></label>
+                            <label for="garantia_placa" class="form-label">Placa</label>
                             <input type="text" class="form-control text-uppercase" id="garantia_placa" name="garantia_placa" maxlength="20">
                         </div>
                         <div class="col-md-3">
-                            <label for="garantia_chasis" class="form-label">N° de Chasis <span class="text-danger">*</span></label>
+                            <label for="garantia_chasis" class="form-label">N° de Chasis</label>
                             <input type="text" class="form-control text-uppercase" id="garantia_chasis" name="garantia_chasis" maxlength="50">
                         </div>
                         <div class="col-md-3">
-                            <label for="garantia_anho" class="form-label">Año <span class="text-danger">*</span></label>
+                            <label for="garantia_anho" class="form-label">Año</label>
                             <input type="text" class="form-control" id="garantia_anho" name="garantia_anho" maxlength="4"
                                    onkeyup="validar_numeros(this.id)">
                         </div>
                         <div class="col-md-3">
-                            <label for="garantia_color" class="form-label">Color <span class="text-danger">*</span></label>
+                            <label for="garantia_color" class="form-label">Color</label>
                             <input type="text" class="form-control" id="garantia_color" name="garantia_color" maxlength="50">
                         </div>
                     </div>
                 </div>
 
-                <div class="row mt-2">
+                <div class="row mb-3">
                     <div class="col-md-6">
                         <label for="prestamo_garante" class="form-label">Garante</label>
                         <select class="form-control" id="prestamo_garante" name="prestamo_garante">
@@ -259,7 +300,10 @@
                             <?php } ?>
                         </select>
                     </div>
+                </div>
+                </div><!-- /div_garantia_garante -->
 
+                <div class="row mt-2">
                     <div class="col-md-12 mt-3">
                         <label for="prestamo_motivo" class="form-label">Motivo del Préstamo</label>
                         <textarea class="form-control" name="prestamo_motivo" id="prestamo_motivo" rows="2"></textarea>
@@ -353,5 +397,6 @@
 
 </style>
 
-<script src="<?php echo _SERVER_ . _JS_;?>domain.js"></script>
-<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>domain.js?v=<?= filemtime(_JS_ . 'domain.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>origen_dinero.js?v=<?= filemtime(_JS_ . 'origen_dinero.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js?v=<?= filemtime(_JS_ . 'prestamos.js') ?>"></script>

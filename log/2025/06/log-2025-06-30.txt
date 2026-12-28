@@ -1,0 +1,384 @@
+2025-06-30 01:39:51[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 50[MESSAGGE]Trying to get property 'estado_caja' of non-object
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:40:06[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:41:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:41:37[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:41:58[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 194[MESSAGGE]Trying to get property 'id_caja' of non-object
+
+2025-06-30 01:42:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 289[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-30 01:42:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 289[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-30 01:42:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 289[MESSAGGE]Undefined index: ncuotas
+
+2025-06-30 01:42:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 313[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-30 01:42:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 313[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-30 01:42:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 313[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-30 01:42:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 314[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-30 01:42:22[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:26[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:42:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:43:48[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:43:48[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:48[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:43:48[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:43:48[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:48[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:43:49[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:43:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:44:04[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 289[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-30 01:44:04[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 289[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-30 01:44:04[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 289[MESSAGGE]Undefined index: ncuotas
+
+2025-06-30 01:44:04[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 313[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-30 01:44:04[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 313[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-30 01:44:04[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 313[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-30 01:44:04[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 314[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 01:54:01[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:54:08[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 01:54:40[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 305[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-30 01:54:40[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 305[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-30 01:54:40[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 305[MESSAGGE]Undefined index: ncuotas
+
+2025-06-30 01:54:40[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 329[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-30 01:54:40[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 329[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-30 01:54:40[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 329[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-30 01:54:40[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 330[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_nombre
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_apellido_paterno
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_apellido_materno
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_nombre
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_apellido_paterno
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_apellido_materno
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_nombre
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_apellido_paterno
+
+2025-06-30 01:58:57[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\admin\inicio.php: 105[MESSAGGE]Undefined property: stdClass::$cliente_apellido_materno
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:00:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 02:00:47[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 305[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-30 02:00:47[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 305[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-30 02:00:47[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 305[MESSAGGE]Undefined index: ncuotas
+
+2025-06-30 02:00:47[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 329[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-30 02:00:47[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 329[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-30 02:00:47[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 329[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-30 02:00:47[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 330[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:43:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 02:44:02[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 52[MESSAGGE]Undefined index: dni_post
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 24[MESSAGGE]Trying to get property 'cliente_dni' of non-object
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Trying to get property 'id_cliente' of non-object
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 58[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 59[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 71[MESSAGGE]Undefined variable: data_cliente
+
+2025-06-30 02:45:18[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+
+2025-06-30 02:45:20[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 156[MESSAGGE]Undefined variable: garante
+

@@ -7,6 +7,7 @@ require 'app/models/Archivo.php';
 require 'app/models/Prestamos.php';
 require 'app/models/Cobros.php';
 require 'app/models/Caja.php';
+require_once 'app/models/Adjuntos.php';
 require 'app/view/pdf/fpdf/fpdf.php';
 class CobrosController
 {
@@ -23,6 +24,7 @@ class CobrosController
     private $clientes;
     private $builder;
     private $prestamos;
+    private $adjuntos;
     private $cobros;
     public function __construct()
     {
@@ -38,6 +40,7 @@ class CobrosController
         $this->clientes = new Clientes();
         $this->builder = new Builder();
         $this->prestamos = new Prestamos();
+        $this->adjuntos = new Adjuntos();
         $this->cobros = new Cobros();
         $this->caja = new Caja();
     }
@@ -46,7 +49,9 @@ class CobrosController
             $this->nav = new Navbar();
             $navs = $this->nav->listar_menus($this->encriptar->desencriptar($_SESSION['ru'],_FULL_KEY_));
             // Aplica el interés de los préstamos cuyo plazo venció con saldo (una vez por periodo)
+            // (y pasa a recuperación los que llevan 4 meses sin pagar)
             $this->cobros->aplicar_intereses_vencidos();
+            $avisos_recuperacion = $this->cobros->avisos_recuperacion();
 
             require _VIEW_PATH_ . 'header.php';
             require _VIEW_PATH_ . 'navbar.php';
@@ -98,6 +103,9 @@ class CobrosController
             foreach ($this->cobros->listar_todas_las_cuotas_x_prestamo($id_prestamo) as $cuota_crono) {
                 $numero_de_cuota[$cuota_crono->id_pago_diario] = ++$n_cuota;
             }
+
+            // Cuotas pendientes que ya tienen un abono parcial
+            $abonos_cuotas = $this->cobros->abonos_cuotas_pendientes($id_prestamo);
 
             $total_pagos_cuenta = $this->prestamos->listar_total_pagos_contados($id_prestamo);
 
@@ -259,6 +267,11 @@ class CobrosController
                 echo json_encode(['result' => ['code' => 2, 'message' => 'No se encontraron los datos del préstamo o la caja está cerrada.']]);
                 return;
             }
+            // Pudo pasar a recuperación (4 meses sin pagar): ahí se cobra con abonos del acuerdo
+            if (intval($prestamo->prestamo_estado) !== 1) {
+                echo json_encode(['result' => ['code' => 8, 'message' => 'El préstamo ya no está activo (puede haber pasado a recuperación). Actualice la pantalla.']]);
+                return;
+            }
 
             // Validación: todas las cuotas deben pertenecer al préstamo y seguir pendientes
             $cuotas_a_pagar = $this->cobros->listar_cuotas_pendientes_x_ids($id_prestamo, $ids_solicitados);
@@ -288,7 +301,15 @@ class CobrosController
             $excedente = ($monto_recibido_post > $total_cobrado && $monto_vuelto_post == 0)
                 ? round($monto_recibido_post - $total_cobrado, 2)
                 : 0;
-            $total_aplicado = round($total_cobrado + $excedente, 2);
+
+            // PAGO PARCIAL: el cliente entregó menos que el total de las cuotas seleccionadas.
+            // El dinero cubre las cuotas en orden; la cuota donde se acaba recibe un abono y
+            // queda pendiente por lo que falta. Las cuotas que no alcanza a cubrir no se tocan.
+            $es_parcial = ($monto_recibido_post > 0 && round($monto_recibido_post, 2) < $total_cobrado);
+            if ($es_parcial) {
+                $monto_vuelto_post = 0;
+                $total_cobrado     = round($monto_recibido_post, 2);
+            }
 
             $this->cobros->iniciar_transaccion();
             $transaction_started = true;
@@ -302,8 +323,13 @@ class CobrosController
             $montos_fila    = [];
             $descuentos_fila = [];
 
+            // Lo que queda pendiente de cada cuota cubierta solo en parte (idx => monto faltante)
+            $faltante_fila = [];
+
             // El descuento se consume en cascada sobre las cuotas, empezando por la más antigua
             $descuento_restante = $descuento_monto;
+            // En pago parcial, el dinero recibido también se consume en cascada
+            $dinero_restante    = $total_cobrado;
             foreach ($cuotas_a_pagar as $idx => $cuota) {
                 $monto_cuota    = floatval($cuota->pago_diario_monto);
                 $descuento_fila = round(min($descuento_restante, $monto_cuota), 2);
@@ -313,6 +339,21 @@ class CobrosController
                 // El excedente sin vuelto se suma a la última cuota de la operación
                 if ($idx === $ultimo_idx) {
                     $monto_fila += $excedente;
+                }
+
+                if ($es_parcial) {
+                    $neto_fila  = round($monto_fila, 2);
+                    $monto_fila = round(min($dinero_restante, $neto_fila), 2);
+                    $dinero_restante = round($dinero_restante - $monto_fila, 2);
+
+                    // Cuota a la que no llegó dinero ni descuento: queda tal cual, sin registro
+                    if ($monto_fila <= 0 && $descuento_fila <= 0) {
+                        unset($cuotas_a_pagar[$idx]);
+                        continue;
+                    }
+                    if ($monto_fila < $neto_fila) {
+                        $faltante_fila[$idx] = round($neto_fila - $monto_fila, 2);
+                    }
                 }
 
                 $descuentos_fila[$idx] = $descuento_fila;
@@ -350,8 +391,17 @@ class CobrosController
                     ));
                 }
 
-                // La cuota queda marcada como pagada
-                $this->cobros->cambiar_estado_cuota($id_pago_cuota);
+                if (isset($faltante_fila[$idx])) {
+                    // Abono parcial: la cuota sigue pendiente solo por lo que falta
+                    $this->builder->update("pagos_diarios", array(
+                        'pago_diario_monto' => $faltante_fila[$idx]
+                    ), array(
+                        'id_pago_diario' => $id_pago_cuota
+                    ));
+                } else {
+                    // La cuota queda marcada como pagada
+                    $this->cobros->cambiar_estado_cuota($id_pago_cuota);
+                }
 
                 $guardado_fila = $this->builder->save("pagos", array(
                     'id_prestamo'           => $id_prestamo,
@@ -408,7 +458,7 @@ class CobrosController
                         'Descuento en la cuota del ' . $fecha_txt, $ids_fila[$idx], $id_usuario);
                 }
                 $this->cobros->aplicar_pago($id_prestamo, $ids_fila[$idx], $montos_fila[$idx], 'pago_cuota',
-                    'Cuota del ' . $fecha_txt, $id_usuario);
+                    (isset($faltante_fila[$idx]) ? 'Abono parcial a la cuota del ' : 'Cuota del ') . $fecha_txt, $id_usuario);
             }
             $saldos      = $this->cobros->saldos_prestamo($id_prestamo);
             $nuevo_saldo = round($saldos->capital + $saldos->interes, 2);
@@ -450,6 +500,11 @@ class CobrosController
 
             $pago_guardado    = $this->cobros->listar_pago_guardado_x_mt($mt);
             $id_pago_generado = $pago_guardado ? $pago_guardado->id_pago : 0;
+
+            // Captura o comprobante del pago (Yape / Plin / transferencia)
+            if ($id_pago_generado > 0) {
+                $this->adjuntos->guardar('comprobante_pago', 'pago', $id_pago_generado, $id_usuario);
+            }
 
             $result  = 1;
             $message = 'OK';
@@ -496,6 +551,7 @@ class CobrosController
             $saldo_total_pendiente = floatval($prestamos_data->prestamo_saldo_pagar ?? 0);
             $tasa                  = floatval($prestamos_data->prestamo_interes ?? 0);
             $capital_pendiente     = $this->cobros->capital_pendiente($prestamos_data);
+            $interes_pendiente     = $this->cobros->saldos_prestamo($id_prestamo)->interes;
 
             $puede_amortizar = intval($prestamos_data->prestamo_estado) === 1
                 && $capital_pendiente > 0
@@ -542,6 +598,11 @@ class CobrosController
                 echo json_encode(['result' => ['code' => $result, 'message' => $message]]);
                 return;
             }
+            // Pudo pasar a recuperación (4 meses sin pagar): ahí se cobra con abonos del acuerdo
+            if (intval($prestamo->prestamo_estado) !== 1) {
+                echo json_encode(['result' => ['code' => 8, 'message' => 'El préstamo ya no está activo (puede haber pasado a recuperación). Actualice la pantalla.']]);
+                return;
+            }
 
             $saldo_total       = floatval($prestamo->prestamo_saldo_pagar);
             $tasa              = floatval($prestamo->prestamo_interes);
@@ -550,10 +611,6 @@ class CobrosController
             // Validaciones de negocio
             if ($monto_amortizar <= 0) {
                 echo json_encode(['result' => ['code' => 3, 'message' => 'El monto debe ser mayor a S/ 0.00.']]);
-                return;
-            }
-            if ($monto_amortizar > $capital_pendiente) {
-                echo json_encode(['result' => ['code' => 4, 'message' => 'El monto excede el capital pendiente (S/ ' . number_format($capital_pendiente, 2) . ').']]);
                 return;
             }
             if ($monto_amortizar > $saldo_total) {
@@ -600,19 +657,16 @@ class CobrosController
                 'monto_caja' => $caja_abierta->monto_caja + $ingreso_caja,
             ], ['id_caja' => $caja_abierta->id_caja]);
 
-            // La amortización va íntegra a capital. Como el interés solo se cobra sobre el capital
-            // que queda, el interés pendiente se recalcula en la misma proporción.
-            $antes = $this->cobros->saldos_prestamo($id_prestamo);
-            $this->builder->update('pagos', ['pago_capital' => $monto_amortizar, 'pago_interes' => 0],
+            // La amortización cubre primero el interés pendiente del periodo y el resto baja el capital.
+            // Ej.: préstamo de 100 al 16% (debe 116) y amortiza 50 → 16 van a interés y 34 a capital:
+            // el nuevo capital es 116 - 50 = 66, y sobre ese capital se aplica el interés del siguiente periodo.
+            list($a_capital, $a_interes) = $this->cobros->repartir_interes_primero(
+                $this->cobros->saldos_prestamo($id_prestamo), $monto_amortizar);
+            $this->builder->update('pagos', ['pago_capital' => $a_capital, 'pago_interes' => $a_interes],
                 ['id_pago' => $id_pago_amortizacion]);
-            $saldos = $this->cobros->registrar_movimiento($id_prestamo, 'amortizacion', -$monto_amortizar, 0,
-                'Amortización a capital', $id_pago_amortizacion, $id_usuario);
-            $nuevo_interes = $antes->capital > 0 ? round($antes->interes * $saldos->capital / $antes->capital, 2) : 0;
-            $ajuste_interes = round($nuevo_interes - $saldos->interes, 2);
-            if ($ajuste_interes != 0) {
-                $saldos = $this->cobros->registrar_movimiento($id_prestamo, 'ajuste_amortizacion', 0, $ajuste_interes,
-                    'Interés pendiente recalculado sobre capital S/ ' . number_format($saldos->capital, 2), $id_pago_amortizacion, $id_usuario);
-            }
+            $saldos = $this->cobros->registrar_movimiento($id_prestamo, 'amortizacion', -$a_capital, -$a_interes,
+                'Amortización: S/ ' . number_format($a_interes, 2) . ' a interés y S/ ' . number_format($a_capital, 2) . ' a capital',
+                $id_pago_amortizacion, $id_usuario);
             $nuevo_saldo = $saldos->saldo;
 
             if ($nuevo_saldo <= 0) {
@@ -638,6 +692,11 @@ class CobrosController
 
             $pago_guardado    = $this->cobros->listar_pago_guardado_x_mt($mt);
             $id_pago_generado = $pago_guardado ? $pago_guardado->id_pago : 0;
+
+            // Captura o comprobante del pago (Yape / Plin / transferencia)
+            if ($id_pago_generado > 0) {
+                $this->adjuntos->guardar('comprobante_pago', 'pago', $id_pago_generado, $id_usuario);
+            }
 
             $result  = 1;
             $message = 'Amortización registrada correctamente.';
@@ -776,261 +835,280 @@ class CobrosController
             $SEP = str_repeat('-', 38);
             $SEP_INT = str_repeat('-', 28); // Separador interior (indentado)
 
-            $pdf = new FPDF('P', 'mm', array(80, 210));
-            $pdf->SetMargins(5, 5, 5);
-            $pdf->SetAutoPageBreak(true, 5);
-            $pdf->AddPage();
+            // El voucher siempre cabe en UNA hoja: el alto se ajusta al contenido.
+            // 1ª pasada: se dibuja en una hoja muy alta solo para medir hasta dónde llega.
+            // 2ª pasada: se dibuja en una hoja de ese alto exacto y se envía.
+            $alto_pagina = 1000;
+            for ($pasada = 1; $pasada <= 2; $pasada++) {
+                $pdf = new FPDF('P', 'mm', array(80, $alto_pagina));
+                $pdf->SetMargins(5, 5, 5);
+                $pdf->SetAutoPageBreak(false);
+                $pdf->AddPage();
 
-            // ── ENCABEZADO ────────────────────────────────────────────────────
-            $pdf->Ln(9);
-            $pdf->SetFont('Arial', 'B', 10);
-            $pdf->Cell($W, 5, 'INVERSIONES GUZZ E.I.R.L', 0, 1, 'C');
-            $pdf->SetFont('Arial', '', 8);
-            $pdf->Cell($W, 4, 'RUC: 20600864255', 0, 1, 'C');
-            $pdf->SetFont('Arial', 'B', 9);
-            $pdf->Cell($W, 5, 'RECIBO DE PAGO Nro. ' . str_pad($nro_recibo, 6, '0', STR_PAD_LEFT), 0, 1, 'C');
-            $pdf->SetFont('Arial', '', 8);
-            $pdf->Cell($W, 4, 'Fecha: ' . date('d/m/Y H:i', strtotime($data->pago_fecha)), 0, 1, 'C');
-            $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
+                // ── ENCABEZADO ────────────────────────────────────────────────────
+                $pdf->Ln(3);
+                $pdf->SetFont('Arial', 'B', 10);
+                $pdf->Cell($W, 5, 'INVERSIONES GUZZ', 0, 1, 'C');
+                $pdf->SetFont('Arial', 'B', 9);
+                $pdf->Cell($W, 5, 'RECIBO DE PAGO Nro. ' . str_pad($nro_recibo, 6, '0', STR_PAD_LEFT), 0, 1, 'C');
+                $pdf->SetFont('Arial', '', 8);
+                $pdf->Cell($W, 4, 'Fecha: ' . date('d/m/Y H:i', strtotime($data->pago_fecha)), 0, 1, 'C');
+                $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
 
-            // ── DATOS DEL CLIENTE ─────────────────────────────────────────────
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->Cell($W, 4, 'DATOS DEL CLIENTE', 0, 1, 'L');
-            $pdf->SetFont('Arial', '', 8);
-            $pdf->Cell($W, 4, 'Cliente: ' . $nombre_cliente, 0, 1, 'L');
-            $pdf->Cell($W, 4, 'DNI: ' . $data->cliente_dni, 0, 1, 'L');
-            $pdf->Cell($W, 4, 'Tipo de credito: ' . ucfirst($data->prestamo_tipo_pago), 0, 1, 'L');
-            $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
+                // ── DATOS DEL CLIENTE ─────────────────────────────────────────────
+                $pdf->SetFont('Arial', 'B', 8);
+                $pdf->Cell($W, 4, 'DATOS DEL CLIENTE', 0, 1, 'L');
+                $pdf->SetFont('Arial', '', 8);
+                $pdf->Cell($W, 4, 'Cliente: ' . $nombre_cliente, 0, 1, 'L');
+                $pdf->Cell($W, 4, 'DNI: ' . $data->cliente_dni, 0, 1, 'L');
+                $pdf->Cell($W, 4, 'Tipo de credito: ' . ucfirst($data->prestamo_tipo_pago), 0, 1, 'L');
+                $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
 
-            // ── DETALLE DEL PAGO ──────────────────────────────────────────────
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->Cell($W, 4, 'DETALLE DEL PAGO', 0, 1, 'L');
-            $pdf->SetFont('Arial', '', 8);
+                // ── DETALLE DEL PAGO ──────────────────────────────────────────────
+                $pdf->SetFont('Arial', 'B', 8);
+                $pdf->Cell($W, 4, 'DETALLE DEL PAGO', 0, 1, 'L');
+                $pdf->SetFont('Arial', '', 8);
 
-            // Saldo Anterior
-            $pdf->Cell(40, 4, 'Saldo Anterior:', 0, 0, 'L');
-            $pdf->Cell(30, 4, 'S/ ' . number_format($saldo_anterior, 2), 0, 1, 'R');
+                // Saldo Anterior
+                $pdf->Cell(40, 4, 'Saldo Anterior:', 0, 0, 'L');
+                $pdf->Cell(30, 4, 'S/ ' . number_format($saldo_anterior, 2), 0, 1, 'R');
 
-            // Detalle: una línea por cada cuota cobrada en esta operación
-            $es_amortizacion = empty($data->id_pago_diario);
+                // Detalle: una línea por cada cuota cobrada en esta operación
+                $es_amortizacion = empty($data->id_pago_diario);
 
-            if ($es_amortizacion) {
-                $pdf->Cell($W, 4, $recuperacion ? 'Abono (recuperación de deuda):' : 'Amortización:', 0, 1, 'L');
-                $pdf->Cell(5,  4, '', 0, 0);
-                $pdf->Cell(35, 4, 'Monto:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($cuota_original, 2), 0, 1, 'R');
-            } else {
-                $pdf->Cell($W, 4, $es_multiple ? ('Cuotas cobradas (' . count($grupo) . '):') : 'Cuota:', 0, 1, 'L');
-
-                foreach ($grupo as $fila) {
-                    $num_cuota   = $numero_de_cuota[$fila->id_pago_diario] ?? null;
-                    $fecha_cuota = !empty($fila->fecha_cuota) ? date('d/m/Y', strtotime($fila->fecha_cuota)) : '';
-                    $desc_fila   = floatval($fila->pago_descuento_monto ?? 0);
-                    $nominal     = isset($fila->cuota_original)
-                        ? floatval($fila->cuota_original)
-                        : round(floatval($fila->pago_monto) + $desc_fila, 2);
-
-                    $etiqueta = $num_cuota ? ('Cuota ' . $num_cuota) : 'Cuota';
-                    if ($fecha_cuota !== '') $etiqueta .= ' - ' . $fecha_cuota;
-
+                if ($es_amortizacion) {
+                    $pdf->Cell($W, 4, $recuperacion ? 'Abono (recuperación de deuda):' : 'Amortización:', 0, 1, 'L');
                     $pdf->Cell(5,  4, '', 0, 0);
-                    $pdf->Cell(35, 4, $etiqueta, 0, 0, 'L');
-                    $pdf->Cell(30, 4, 'S/ ' . number_format($nominal, 2), 0, 1, 'R');
+                    $pdf->Cell(35, 4, 'Monto:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($cuota_original, 2), 0, 1, 'R');
+                } else {
+                    $pdf->Cell($W, 4, $es_multiple ? ('Cuotas cobradas (' . count($grupo) . '):') : 'Cuota:', 0, 1, 'L');
 
-                    if ($desc_fila > 0) {
-                        $pdf->Cell(10, 4, '', 0, 0);
-                        $pdf->Cell(30, 4, 'Descuento:', 0, 0, 'L');
-                        $pdf->Cell(30, 4, '-S/ ' . number_format($desc_fila, 2), 0, 1, 'R');
+                    foreach ($grupo as $fila) {
+                        $num_cuota   = $numero_de_cuota[$fila->id_pago_diario] ?? null;
+                        $fecha_cuota = !empty($fila->fecha_cuota) ? date('d/m/Y', strtotime($fila->fecha_cuota)) : '';
+                        $desc_fila   = floatval($fila->pago_descuento_monto ?? 0);
+                        $es_abono    = !empty($fila->abono_parcial);
+                        // En un abono parcial se muestra lo abonado: cuota_original ya es solo lo que falta
+                        $nominal     = (isset($fila->cuota_original) && !$es_abono)
+                            ? floatval($fila->cuota_original)
+                            : round(floatval($fila->pago_monto) + $desc_fila, 2);
+
+                        $etiqueta = $num_cuota ? ('Cuota ' . $num_cuota) : 'Cuota';
+                        if ($fecha_cuota !== '') $etiqueta .= ' - ' . $fecha_cuota;
+
+                        $pdf->Cell(5,  4, '', 0, 0);
+                        $pdf->Cell(35, 4, $etiqueta, 0, 0, 'L');
+                        $pdf->Cell(30, 4, 'S/ ' . number_format($nominal, 2), 0, 1, 'R');
+
+                        if ($es_abono) {
+                            $pdf->Cell(10, 4, '', 0, 0);
+                            $pdf->Cell(60, 4, 'Abono parcial'
+                                . (intval($fila->cuota_estado) === 1
+                                    ? ' (falta S/ ' . number_format(floatval($fila->cuota_original), 2) . ')'
+                                    : ''), 0, 1, 'L');
+                        }
+
+                        if ($desc_fila > 0) {
+                            $pdf->Cell(10, 4, '', 0, 0);
+                            $pdf->Cell(30, 4, 'Descuento:', 0, 0, 'L');
+                            $pdf->Cell(30, 4, '-S/ ' . number_format($desc_fila, 2), 0, 1, 'R');
+                        }
+                    }
+
+                    if ($op_total_descuento > 0) {
+                        $pdf->Cell(5,  3, '', 0, 0);
+                        $pdf->Cell(65, 3, $SEP_INT, 0, 1, 'C');
+                        $pdf->Cell(5,  4, '', 0, 0);
+                        $pdf->Cell(35, 4, 'Descuento total:', 0, 0, 'L');
+                        $pdf->Cell(30, 4, '-S/ ' . number_format($op_total_descuento, 2), 0, 1, 'R');
                     }
                 }
 
-                if ($op_total_descuento > 0) {
-                    $pdf->Cell(5,  3, '', 0, 0);
-                    $pdf->Cell(65, 3, $SEP_INT, 0, 1, 'C');
-                    $pdf->Cell(5,  4, '', 0, 0);
-                    $pdf->Cell(35, 4, 'Descuento total:', 0, 0, 'L');
-                    $pdf->Cell(30, 4, '-S/ ' . number_format($op_total_descuento, 2), 0, 1, 'R');
-                }
-            }
-
-            // Pago (totales de la operación completa)
-            $pdf->Cell($W, 4, 'Pago:', 0, 1, 'L');
-            $pdf->Cell(5,  4, '', 0, 0);
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->Cell(35, 4, 'Total pagado:', 0, 0, 'L');
-            $pdf->Cell(30, 4, 'S/ ' . number_format($op_total_pagado, 2), 0, 1, 'R');
-            $pdf->SetFont('Arial', '', 8);
-
-            // Reparto del pago entre capital e interés
-            $op_capital = 0; $op_interes = 0; $op_con_reparto = false;
-            foreach ($grupo as $fila) {
-                if (isset($fila->pago_capital) && $fila->pago_capital !== null) {
-                    $op_con_reparto = true;
-                    $op_capital += floatval($fila->pago_capital);
-                    $op_interes += floatval($fila->pago_interes);
-                }
-            }
-            if ($op_con_reparto) {
-                $pdf->Cell(10, 4, '', 0, 0);
-                $pdf->Cell(30, 4, 'A capital:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($op_capital, 2), 0, 1, 'R');
-                $pdf->Cell(10, 4, '', 0, 0);
-                $pdf->Cell(30, 4, 'A interes:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($op_interes, 2), 0, 1, 'R');
-            }
-
-            if ($op_total_recibido > 0) {
-                $diferencia = round($op_total_recibido - $op_total_pagado, 2);
-
+                // Pago (totales de la operación completa)
+                $pdf->Cell($W, 4, 'Pago:', 0, 1, 'L');
                 $pdf->Cell(5,  4, '', 0, 0);
-                $pdf->Cell(35, 4, 'Monto Recibido:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($op_total_recibido, 2), 0, 1, 'R');
+                $pdf->SetFont('Arial', 'B', 8);
+                $pdf->Cell(35, 4, 'Total pagado:', 0, 0, 'L');
+                $pdf->Cell(30, 4, 'S/ ' . number_format($op_total_pagado, 2), 0, 1, 'R');
+                $pdf->SetFont('Arial', '', 8);
 
-                if ($op_total_vuelto > 0) {
+                // Reparto del pago entre capital e interés
+                $op_capital = 0; $op_interes = 0; $op_con_reparto = false;
+                foreach ($grupo as $fila) {
+                    if (isset($fila->pago_capital) && $fila->pago_capital !== null) {
+                        $op_con_reparto = true;
+                        $op_capital += floatval($fila->pago_capital);
+                        $op_interes += floatval($fila->pago_interes);
+                    }
+                }
+                if ($op_con_reparto) {
+                    $pdf->Cell(10, 4, '', 0, 0);
+                    $pdf->Cell(30, 4, 'A capital:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($op_capital, 2), 0, 1, 'R');
+                    $pdf->Cell(10, 4, '', 0, 0);
+                    $pdf->Cell(30, 4, 'A interes:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($op_interes, 2), 0, 1, 'R');
+                }
+
+                if ($op_total_recibido > 0) {
+                    $diferencia = round($op_total_recibido - $op_total_pagado, 2);
+
                     $pdf->Cell(5,  4, '', 0, 0);
-                    $pdf->Cell(35, 4, 'Vuelto:', 0, 0, 'L');
-                    $pdf->Cell(30, 4, 'S/ ' . number_format($op_total_vuelto, 2), 0, 1, 'R');
-                } elseif ($diferencia != 0) {
-                    $pdf->Cell(5,  4, '', 0, 0);
-                    $pdf->Cell(35, 4, 'Diferencia:', 0, 0, 'L');
-                    $pdf->Cell(30, 4, 'S/ ' . number_format($diferencia, 2), 0, 1, 'R');
+                    $pdf->Cell(35, 4, 'Monto Recibido:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($op_total_recibido, 2), 0, 1, 'R');
+
+                    if ($op_total_vuelto > 0) {
+                        $pdf->Cell(5,  4, '', 0, 0);
+                        $pdf->Cell(35, 4, 'Vuelto:', 0, 0, 'L');
+                        $pdf->Cell(30, 4, 'S/ ' . number_format($op_total_vuelto, 2), 0, 1, 'R');
+                    } elseif ($diferencia != 0) {
+                        $pdf->Cell(5,  4, '', 0, 0);
+                        $pdf->Cell(35, 4, 'Diferencia:', 0, 0, 'L');
+                        $pdf->Cell(30, 4, 'S/ ' . number_format($diferencia, 2), 0, 1, 'R');
+                    }
                 }
-            }
-            $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
+                $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
 
-            // Saldo Restante
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->Cell(40, 4, 'Saldo Restante:', 0, 0, 'L');
-            $pdf->Cell(30, 4, 'S/ ' . number_format($saldo_final, 2), 0, 1, 'R');
-            $pdf->SetFont('Arial', '', 8);
-            $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
-
-            // ── METODO DE PAGO ────────────────────────────────────────────────
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->Cell($W, 4, 'METODO DE PAGO', 0, 1, 'L');
-            $pdf->SetFont('Arial', '', 8);
-            $pdf->Cell($W, 4, 'Metodo: ' . $metodo_nombre, 0, 1, 'L');
-            $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
-
-            // ── INFORMACION DEL CREDITO ───────────────────────────────────────
-            // Mismos datos que la sección "Información del crédito" de las pantallas
-            // cobros/pagar.php y cobros/pagos.php (Cobros::resumen_credito).
-            $ic = $recuperacion ? null : $this->cobros->resumen_credito($data->id_prestamos);
-
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->Cell($W, 4, $recuperacion ? 'DEUDA EN RECUPERACION' : 'INFORMACION DEL CREDITO', 0, 1, 'L');
-            $pdf->SetFont('Arial', '', 8);
-
-            if ($recuperacion) {
-                // Ya no sigue el cronograma original: se informa el acuerdo y lo que falta
-                $pr = $recuperacion['prestamo'];
-                $av = $recuperacion['acuerdo_vigente'];
-                $pdf->Cell(40, 4, 'Deuda original:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format(floatval($pr->prestamo_monto) + floatval($pr->prestamo_monto_interes), 2), 0, 1, 'R');
-                if ($av) {
-                    $pdf->Cell(40, 4, 'Monto acordado:', 0, 0, 'L');
-                    $pdf->Cell(30, 4, 'S/ ' . number_format($av->prestamo_acuerdo_monto, 2), 0, 1, 'R');
-                    $pdf->Cell($W, 4, 'Acuerdo del ' . date('d/m/Y', strtotime($av->prestamo_acuerdo_fecha))
-                        . ' - ' . $av->prestamo_acuerdo_frecuencia
-                        . ($av->prestamo_acuerdo_abono_sugerido ? ' (S/ ' . number_format($av->prestamo_acuerdo_abono_sugerido, 2) . ')' : ''), 0, 1, 'L');
-                }
-                $pdf->Cell(40, 4, 'Total pagado:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($recuperacion['total_pagado'], 2), 0, 1, 'R');
+                // Saldo Restante
                 $pdf->SetFont('Arial', 'B', 8);
-                $pdf->Cell(40, 4, 'Saldo pendiente hoy:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($pr->prestamo_saldo_pagar, 2), 0, 1, 'R');
-                $pdf->SetFont('Arial', '', 8);
-                if (intval($pr->prestamo_estado) === 4) {
-                    $pdf->Cell($W, 4, 'Estado: DEUDA SALDADA', 0, 1, 'L');
-                } elseif ($av && $av->prestamo_acuerdo_proxima_fecha) {
-                    $pdf->Cell($W, 4, 'Proximo abono: ' . date('d/m/Y', strtotime($av->prestamo_acuerdo_proxima_fecha)), 0, 1, 'L');
-                }
-            } elseif ($ic) {
-                $fmt_fecha = function ($valor) {
-                    return !empty($valor) && strtotime($valor) ? date('d/m/Y', strtotime($valor)) : '-';
-                };
-
-                $pdf->Cell(40, 4, 'Capital:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($ic->capital, 2), 0, 1, 'R');
-                $pdf->Cell(40, 4, 'Interes (' . floatval($ic->interes_pct) . '%):', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($ic->interes_monto, 2), 0, 1, 'R');
-                $pdf->SetFont('Arial', 'B', 8);
-                $pdf->Cell(40, 4, 'Total del credito:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($ic->total_credito, 2), 0, 1, 'R');
-                $pdf->SetFont('Arial', '', 8);
-
-                $pdf->Cell($W, 4, 'Fecha de emision: ' . $fmt_fecha($ic->fecha_emision), 0, 1, 'L');
-                $pdf->Cell($W, 4, 'Fecha de inicio: '  . $fmt_fecha($ic->fecha_inicio), 0, 1, 'L');
-                $pdf->Cell($W, 4, 'Vencimiento: '      . $fmt_fecha($ic->fecha_vencimiento), 0, 1, 'L');
-
-                if ($ic->esta_anulado) {
-                    $pdf->Cell($W, 4, 'Proximo pago: CREDITO ANULADO', 0, 1, 'L');
-                } elseif ($ic->esta_cancelado) {
-                    $pdf->Cell($W, 4, 'Proximo pago: CREDITO CANCELADO', 0, 1, 'L');
-                } else {
-                    $pdf->Cell($W, 4, 'Proximo pago: ' . $fmt_fecha($ic->proximo_pago), 0, 1, 'L');
-                    $pdf->Cell($W, 4, 'Cuotas pendientes: ' . $ic->cuotas_pendientes, 0, 1, 'L');
-                }
-
-                $pdf->Cell($W, 4, 'Pagos realizados: ' . $ic->pagos_realizados
-                    . ' (' . $ic->cuotas_pagadas . ' de ' . $ic->cuotas_total . ' cuotas)', 0, 1, 'L');
-                $pdf->Cell(40, 4, 'Total pagado:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($ic->total_pagado, 2), 0, 1, 'R');
-                if ($ic->total_descuento > 0) {
-                    $pdf->Cell(40, 4, 'Descuentos aplicados:', 0, 0, 'L');
-                    $pdf->Cell(30, 4, '-S/ ' . number_format($ic->total_descuento, 2), 0, 1, 'R');
-                }
-                $pdf->SetFont('Arial', 'B', 8);
-                $pdf->Cell(40, 4, 'Saldo pendiente:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($ic->saldo_pendiente, 2), 0, 1, 'R');
-                $pdf->SetFont('Arial', '', 8);
-                $pdf->Cell(5, 4, '', 0, 0);
-                $pdf->Cell(35, 4, 'Capital pendiente:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($ic->capital_pendiente, 2), 0, 1, 'R');
-                $pdf->Cell(5, 4, '', 0, 0);
-                $pdf->Cell(35, 4, 'Interes pendiente:', 0, 0, 'L');
-                $pdf->Cell(30, 4, 'S/ ' . number_format($ic->interes_pendiente, 2), 0, 1, 'R');
-                $pdf->SetFont('Arial', 'B', 8);
-
-                // Estado del credito: destacado cuando esta vencido o cancelado
-                $pdf->Cell($W, 4, 'Estado: ' . strtoupper($ic->estado_etiqueta), 0, 1, 'L');
-                $pdf->SetFont('Arial', '', 8);
-
-                if ($ic->esta_vencido) {
-                    $pdf->MultiCell($W, 4, 'Credito VENCIDO desde el ' . $fmt_fecha($ic->fecha_vencimiento)
-                        . '. Saldo pendiente: S/ ' . number_format($ic->saldo_pendiente, 2) . '.', 0, 'L');
-                } elseif ($ic->esta_cancelado) {
-                    $pdf->MultiCell($W, 4, 'Credito CANCELADO: no quedan cuotas por cobrar.', 0, 'L');
-                }
-            } else {
-                // Respaldo si no se pudo construir el resumen
-                $pdf->Cell($W, 4, 'Interes aplicado: ' . floatval($data->prestamo_interes) . '%', 0, 1, 'L');
-                if (!empty($fecha_vencimiento)) {
-                    $pdf->Cell($W, 4, 'Fecha de vencimiento: ' . date('d/m/Y', strtotime($fecha_vencimiento)), 0, 1, 'L');
-                }
                 $pdf->Cell(40, 4, 'Saldo Restante:', 0, 0, 'L');
                 $pdf->Cell(30, 4, 'S/ ' . number_format($saldo_final, 2), 0, 1, 'R');
+                $pdf->SetFont('Arial', '', 8);
+                $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
+
+                // ── METODO DE PAGO ────────────────────────────────────────────────
+                $pdf->SetFont('Arial', 'B', 8);
+                $pdf->Cell($W, 4, 'METODO DE PAGO', 0, 1, 'L');
+                $pdf->SetFont('Arial', '', 8);
+                $pdf->Cell($W, 4, 'Metodo: ' . $metodo_nombre, 0, 1, 'L');
+                $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
+
+                // ── INFORMACION DEL CREDITO ───────────────────────────────────────
+                // Mismos datos que la sección "Información del crédito" de las pantallas
+                // cobros/pagar.php y cobros/pagos.php (Cobros::resumen_credito).
+                $ic = $recuperacion ? null : $this->cobros->resumen_credito($data->id_prestamos);
+
+                $pdf->SetFont('Arial', 'B', 8);
+                $pdf->Cell($W, 4, $recuperacion ? 'DEUDA EN RECUPERACION' : 'INFORMACION DEL CREDITO', 0, 1, 'L');
+                $pdf->SetFont('Arial', '', 8);
+
+                if ($recuperacion) {
+                    // Ya no sigue el cronograma original: se informa el acuerdo y lo que falta
+                    $pr = $recuperacion['prestamo'];
+                    $av = $recuperacion['acuerdo_vigente'];
+                    $pdf->Cell(40, 4, 'Deuda original:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format(floatval($pr->prestamo_monto) + floatval($pr->prestamo_monto_interes), 2), 0, 1, 'R');
+                    if ($av) {
+                        $pdf->Cell(40, 4, 'Monto acordado:', 0, 0, 'L');
+                        $pdf->Cell(30, 4, 'S/ ' . number_format($av->prestamo_acuerdo_monto, 2), 0, 1, 'R');
+                        $pdf->Cell($W, 4, 'Acuerdo del ' . date('d/m/Y', strtotime($av->prestamo_acuerdo_fecha))
+                            . ' - ' . $av->prestamo_acuerdo_frecuencia
+                            . ($av->prestamo_acuerdo_abono_sugerido ? ' (S/ ' . number_format($av->prestamo_acuerdo_abono_sugerido, 2) . ')' : ''), 0, 1, 'L');
+                    }
+                    $pdf->Cell(40, 4, 'Total pagado:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($recuperacion['total_pagado'], 2), 0, 1, 'R');
+                    $pdf->SetFont('Arial', 'B', 8);
+                    $pdf->Cell(40, 4, 'Saldo pendiente hoy:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($pr->prestamo_saldo_pagar, 2), 0, 1, 'R');
+                    $pdf->SetFont('Arial', '', 8);
+                    if (intval($pr->prestamo_estado) === 4) {
+                        $pdf->Cell($W, 4, 'Estado: DEUDA SALDADA', 0, 1, 'L');
+                    } elseif ($av && $av->prestamo_acuerdo_proxima_fecha) {
+                        $pdf->Cell($W, 4, 'Proximo abono: ' . date('d/m/Y', strtotime($av->prestamo_acuerdo_proxima_fecha)), 0, 1, 'L');
+                    }
+                } elseif ($ic) {
+                    $fmt_fecha = function ($valor) {
+                        return !empty($valor) && strtotime($valor) ? date('d/m/Y', strtotime($valor)) : '-';
+                    };
+
+                    $pdf->Cell(40, 4, 'Capital:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($ic->capital, 2), 0, 1, 'R');
+                    $pdf->Cell(40, 4, 'Interes (' . floatval($ic->interes_pct) . '%):', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($ic->interes_monto, 2), 0, 1, 'R');
+                    $pdf->SetFont('Arial', 'B', 8);
+                    $pdf->Cell(40, 4, 'Total del credito:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($ic->total_credito, 2), 0, 1, 'R');
+                    $pdf->SetFont('Arial', '', 8);
+
+                    $pdf->Cell($W, 4, 'Fecha de emision: ' . $fmt_fecha($ic->fecha_emision), 0, 1, 'L');
+                    $pdf->Cell($W, 4, 'Fecha de inicio: '  . $fmt_fecha($ic->fecha_inicio), 0, 1, 'L');
+                    $pdf->Cell($W, 4, 'Vencimiento: '      . $fmt_fecha($ic->fecha_vencimiento), 0, 1, 'L');
+
+                    if ($ic->esta_anulado) {
+                        $pdf->Cell($W, 4, 'Proximo pago: CREDITO ANULADO', 0, 1, 'L');
+                    } elseif ($ic->esta_cancelado) {
+                        $pdf->Cell($W, 4, 'Proximo pago: CREDITO CANCELADO', 0, 1, 'L');
+                    } else {
+                        $pdf->Cell($W, 4, 'Proximo pago: ' . $fmt_fecha($ic->proximo_pago), 0, 1, 'L');
+                        $pdf->Cell($W, 4, 'Cuotas pendientes: ' . $ic->cuotas_pendientes, 0, 1, 'L');
+                    }
+
+                    $pdf->Cell($W, 4, 'Pagos realizados: ' . $ic->pagos_realizados
+                        . ' (' . $ic->cuotas_pagadas . ' de ' . $ic->cuotas_total . ' cuotas)', 0, 1, 'L');
+                    $pdf->Cell(40, 4, 'Total pagado:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($ic->total_pagado, 2), 0, 1, 'R');
+                    if ($ic->total_descuento > 0) {
+                        $pdf->Cell(40, 4, 'Descuentos aplicados:', 0, 0, 'L');
+                        $pdf->Cell(30, 4, '-S/ ' . number_format($ic->total_descuento, 2), 0, 1, 'R');
+                    }
+                    $pdf->SetFont('Arial', 'B', 8);
+                    $pdf->Cell(40, 4, 'Saldo pendiente:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($ic->saldo_pendiente, 2), 0, 1, 'R');
+                    $pdf->SetFont('Arial', '', 8);
+                    $pdf->Cell(5, 4, '', 0, 0);
+                    $pdf->Cell(35, 4, 'Capital pendiente:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($ic->capital_pendiente, 2), 0, 1, 'R');
+                    $pdf->Cell(5, 4, '', 0, 0);
+                    $pdf->Cell(35, 4, 'Interes pendiente:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($ic->interes_pendiente, 2), 0, 1, 'R');
+                    $pdf->SetFont('Arial', 'B', 8);
+
+                    // Estado del credito: destacado cuando esta vencido o cancelado
+                    $pdf->Cell($W, 4, 'Estado: ' . strtoupper($ic->estado_etiqueta), 0, 1, 'L');
+                    $pdf->SetFont('Arial', '', 8);
+
+                    if ($ic->esta_vencido) {
+                        $pdf->MultiCell($W, 4, 'Credito VENCIDO desde el ' . $fmt_fecha($ic->fecha_vencimiento)
+                            . '. Saldo pendiente: S/ ' . number_format($ic->saldo_pendiente, 2) . '.', 0, 'L');
+                    } elseif ($ic->esta_cancelado) {
+                        $pdf->MultiCell($W, 4, 'Credito CANCELADO: no quedan cuotas por cobrar.', 0, 'L');
+                    }
+                } else {
+                    // Respaldo si no se pudo construir el resumen
+                    $pdf->Cell($W, 4, 'Interes aplicado: ' . floatval($data->prestamo_interes) . '%', 0, 1, 'L');
+                    if (!empty($fecha_vencimiento)) {
+                        $pdf->Cell($W, 4, 'Fecha de vencimiento: ' . date('d/m/Y', strtotime($fecha_vencimiento)), 0, 1, 'L');
+                    }
+                    $pdf->Cell(40, 4, 'Saldo Restante:', 0, 0, 'L');
+                    $pdf->Cell(30, 4, 'S/ ' . number_format($saldo_final, 2), 0, 1, 'R');
+                }
+                $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
+
+                // ── CONTROL INTERNO ───────────────────────────────────────────────
+                $pdf->SetFont('Arial', 'B', 8);
+                $pdf->Cell($W, 4, 'CONTROL INTERNO', 0, 1, 'L');
+                $pdf->SetFont('Arial', '', 8);
+                $pdf->Cell($W, 4, 'Registrado por: ' . $nombre_usuario, 0, 1, 'L');
+                if (!empty($data->pago_observacion)) {
+                    $pdf->Cell($W, 4, 'Observacion: ' . $data->pago_observacion, 0, 1, 'L');
+                } elseif ($data->pago_descuento_estado == 1) {
+                    $pdf->Cell($W, 4, 'Observacion: Descuento aplicado', 0, 1, 'L');
+                }
+                $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
+
+                // ── FIRMA ─────────────────────────────────────────────────────────
+                $pdf->Ln(10);
+                $pdf->Cell($W, 4, str_repeat('-', 25), 0, 1, 'C');
+                $pdf->Cell($W, 4, 'FIRMA CLIENTE', 0, 1, 'C');
+
+
+                if ($pasada === 1) {
+                    $alto_pagina = max(90, (int)ceil($pdf->GetY() + 6));
+                    continue;
+                }
+                $pdf->Output();
             }
-            $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
-
-            // ── CONTROL INTERNO ───────────────────────────────────────────────
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->Cell($W, 4, 'CONTROL INTERNO', 0, 1, 'L');
-            $pdf->SetFont('Arial', '', 8);
-            $pdf->Cell($W, 4, 'Registrado por: ' . $nombre_usuario, 0, 1, 'L');
-            if (!empty($data->pago_observacion)) {
-                $pdf->Cell($W, 4, 'Observacion: ' . $data->pago_observacion, 0, 1, 'L');
-            } elseif ($data->pago_descuento_estado == 1) {
-                $pdf->Cell($W, 4, 'Observacion: Descuento aplicado', 0, 1, 'L');
-            }
-            $pdf->Cell($W, 3, $SEP, 0, 1, 'C');
-
-            // ── FIRMA ─────────────────────────────────────────────────────────
-            $pdf->Ln(10);
-            $pdf->Cell($W, 4, str_repeat('-', 25), 0, 1, 'C');
-            $pdf->Cell($W, 4, 'FIRMA CLIENTE', 0, 1, 'C');
-
-            $pdf->Output();
 
         }catch (Exception $e){
             $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
@@ -1086,9 +1164,8 @@ class CobrosController
 
             // ENCABEZADO EMPRESA
             $pdf->SetFont('Arial', 'B', 14);
-            $pdf->Cell($W, 6, $tx('INVERSIONES GUZZ E.I.R.L'), 0, 1, 'C');
+            $pdf->Cell($W, 6, $tx('INVERSIONES GUZZ'), 0, 1, 'C');
             $pdf->SetFont('Arial', '', 9);
-            $pdf->Cell($W, 4, $tx('RUC: 20600864255'), 0, 1, 'C');
             $pdf->Cell($W, 4, $tx('Constancia emitida el ' . date('d/m/Y H:i')), 0, 1, 'C');
             $pdf->Ln(2);
             $pdf->SetFont('Arial', 'B', 12);
@@ -1123,6 +1200,22 @@ class CobrosController
             $seccion('DATOS DEL CLIENTE');
             $par('Cliente:', $nombre_cliente, 'DNI:', $cliente->cliente_dni);
             $par('Direccion:', $cliente->cliente_direccion ?: '-', 'Telefono:', $cliente->cliente_celular ?: ($cliente->ciente_telefono ?: '-'));
+            $pdf->Ln(3);
+
+            // GARANTE Y GARANTÍA
+            $prestamo_g = $this->prestamos->listar_x_id($id_prestamo);
+            $seccion('GARANTE Y GARANTIA');
+            if ($prestamo_g && !empty($prestamo_g->prestamo_garante) && !empty($prestamo_g->garante_nombre)) {
+                $par('Garante:', strtoupper(trim($prestamo_g->garante_nombre . ' ' . $prestamo_g->garante_paterno . ' ' . $prestamo_g->garante_materno)),
+                     'DNI:', $prestamo_g->garante_dni ?: '-');
+            } else {
+                $par('Garante:', 'Sin garante');
+            }
+            $texto_garantia_c = $prestamo_g ? trim((string)$prestamo_g->prestamo_garantia) : '';
+            $pdf->SetFont('Arial', '', 9);
+            $pdf->Cell(35, 5, $tx('Garantia:'), 0, 0, 'L');
+            $pdf->SetFont('Arial', 'B', 9);
+            $pdf->MultiCell($W - 35, 5, $tx($texto_garantia_c !== '' ? $texto_garantia_c : 'Sin garantia'), 0, 'L');
             $pdf->Ln(3);
 
             // ESTADO DEL CREDITO
@@ -1281,7 +1374,8 @@ class CobrosController
             // Extraemos el ID del cliente para devolverle su crédito
             $id_cliente = $prestamo->id_cliente;
 
-            $monto_a_devolver = $monto_capital ;
+            // A caja vuelve lo que realmente salió: el capital menos la comisión Yape / Plin descontada
+            $monto_a_devolver = round($monto_capital - floatval($prestamo->prestamo_comision ?? 0), 2);
             $saldo_caja_actual = floatval($caja_abierta->monto_caja);
             $nuevo_saldo_caja = $saldo_caja_actual + $monto_a_devolver;
 
@@ -1307,7 +1401,7 @@ class CobrosController
             $movimiento_registrado = $this->cobros->registrar_movimiento_caja(
                 $caja_abierta->id_caja,
                 3,
-                $monto_capital,
+                $monto_a_devolver,
                 $hoy
             );
             if (!$movimiento_registrado) {

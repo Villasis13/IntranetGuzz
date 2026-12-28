@@ -1,0 +1,4 @@
+2026-06-01 15:26:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\AdminController.php: 30[MESSAGGE]Creation of dynamic property AdminController::$nav is deprecated
+
+2026-06-01 15:26:11[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\AdminController.php: 30[MESSAGGE]Creation of dynamic property AdminController::$nav is deprecated
+

@@ -1,0 +1,160 @@
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 11:55:17[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2025-06-25 12:40:09[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\AdminController.php: 26[MESSAGGE]Creation of dynamic property AdminController::$nav is deprecated
+
+2025-06-25 12:42:14[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 50[MESSAGGE]Trying to get property 'estado_caja' of non-object
+
+2025-06-25 12:45:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-25 12:45:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-25 12:45:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: ncuotas
+
+2025-06-25 12:45:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-25 12:45:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-25 12:45:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-25 12:45:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 322[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-25 12:46:05[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-25 12:46:05[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-25 12:46:05[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: ncuotas
+
+2025-06-25 12:46:05[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-25 12:46:05[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-25 12:46:05[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-25 12:46:05[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 322[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-25 13:39:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-25 13:39:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-25 13:39:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: ncuotas
+
+2025-06-25 13:39:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-25 13:39:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-25 13:39:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-25 13:39:07[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 322[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-25 13:40:43[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined variable: saldo_prestamo
+
+2025-06-25 13:40:43[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: fecha_prestamo
+
+2025-06-25 13:40:43[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 297[MESSAGGE]Undefined index: ncuotas
+
+2025-06-25 13:40:43[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: nombre_cliente
+
+2025-06-25 13:40:43[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: dni_cliente
+
+2025-06-25 13:40:43[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 321[MESSAGGE]Undefined variable: direccion_cliente
+
+2025-06-25 13:40:43[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 322[MESSAGGE]Undefined variable: monto_prestamo
+
+2025-06-25 13:41:39[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 50[MESSAGGE]Trying to get property 'estado_caja' of non-object
+
+2025-06-25 14:05:52[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 50[MESSAGGE]Trying to get property 'estado_caja' of non-object
+

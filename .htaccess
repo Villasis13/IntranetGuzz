@@ -15,3 +15,10 @@ RewriteRule ^(\w+)/(\w+)/([a-zA-Z0-9-]*)/?$ index.php?c=$1&a=$2&id=$3
 
 #Para depurar
 #&XDEBUG_SESSION_START=PHPSTORM
+
+# El navegador debe revalidar los JS/CSS en cada carga: evita que use versiones antiguas tras una actualizacion
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

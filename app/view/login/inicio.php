@@ -281,7 +281,7 @@
             <i class="fa fa-university"></i>
         </div>
         <div class="brand-company">Sistema Interno</div>
-        <div class="brand-name">Inversiones y<br>Multiservicios<br><span>GUZZ</span> E.I.R.L.</div>
+        <div class="brand-name">Inversiones y<br>Multiservicios<br><span>GUZZ</span></div>
         <div class="brand-divider"></div>
         <div class="brand-description">
             Plataforma de gestión interna para el control de clientes, préstamos, cobros y operaciones financieras.
@@ -308,7 +308,7 @@
     </div>
 
     <div class="brand-footer">
-        <strong>Inversiones y Multiservicios GUZZ E.I.R.L.</strong><br>
+        <strong>Inversiones y Multiservicios GUZZ</strong><br>
         Uso exclusivo para personal interno.<br>
         &copy; <?= date('Y') ?> — Todos los derechos reservados.
     </div>

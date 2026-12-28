@@ -1,0 +1,39 @@
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 6[MESSAGGE]Creation of dynamic property Log::$ruta is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 8[MESSAGGE]Creation of dynamic property Log::$ruta_completa is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 10[MESSAGGE]Creation of dynamic property Log::$nombre_archivo is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 12[MESSAGGE]Creation of dynamic property Log::$fecha is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 14[MESSAGGE]Creation of dynamic property Log::$hora is deprecated
+
+2026-04-06 12:20:54[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Log.php: 16[MESSAGGE]Creation of dynamic property Log::$ip is deprecated
+
+2026-04-06 12:21:56[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\AdminController.php: 30[MESSAGGE]Creation of dynamic property AdminController::$nav is deprecated
+
+2026-04-06 12:21:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2026-04-06 12:21:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2026-04-06 12:21:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 9[MESSAGGE]Creation of dynamic property Builder::$pdo is deprecated
+
+2026-04-06 12:21:59[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\CajaController.php: 41[MESSAGGE]Creation of dynamic property CajaController::$nav is deprecated
+
+2026-04-06 12:21:59[UTC -5] [ip] 127.0.0.1 [lugar] Caja|listar_movimientos_caja [texto] SQLSTATE[42S02]: Base table or view not found: 1146 Table 'guzz_bd.caja_movimientos' doesn't exist
+2026-04-06 12:22:02[UTC -5] [ip] 127.0.0.1 [lugar] Caja|cerrar_caja [texto] Sin Permisos Para Acceder a la Funcion o Funcion Deshabilitada
+2026-04-06 12:22:10[UTC -5] [ip] 127.0.0.1 [lugar] Caja|guardar_movimiento_caja [texto] Sin Permisos Para Acceder a la Funcion o Funcion Deshabilitada
+2026-04-06 12:22:17[UTC -5] [ip] 127.0.0.1 [lugar] Caja|guardar_movimiento_caja [texto] Sin Permisos Para Acceder a la Funcion o Funcion Deshabilitada
+2026-04-06 12:22:25[UTC -5] [ip] 127.0.0.1 [lugar] Caja|guardar_movimiento_caja [texto] Sin Permisos Para Acceder a la Funcion o Funcion Deshabilitada

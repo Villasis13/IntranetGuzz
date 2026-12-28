@@ -1,0 +1,21 @@
+2026-10-06 09:24:22[UTC -5] [ip] 0 [lugar] PrestamosController|generar_documento [texto] FPDF error: Some data has already been output, can't send PDF file
+2026-10-06 09:24:22[UTC -5] [ip] 0 [lugar] PrestamosController|generar_documento [texto] FPDF error: Some data has already been output, can't send PDF file
+2026-10-06 10:11:32[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2026-10-06 10:11:32[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2026-10-06 10:11:32[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2026-10-06 10:12:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2026-10-06 10:12:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2026-10-06 10:12:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2026-10-06 10:12:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_nombre' of non-object
+
+2026-10-06 10:12:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_apellido_paterno' of non-object
+
+2026-10-06 10:12:00[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8 IN C:\laragon\www\IntranetGuzz\app\view\cobros\pagar.php: 456[MESSAGGE]Trying to get property 'cliente_apellido_materno' of non-object
+
+2026-10-06 10:20:51[UTC -5] [ip] 127.0.0.1 [lugar] Cobros|guardar_amortizacion [texto] Sin Permisos Para Acceder a la Funcion o Funcion Deshabilitada

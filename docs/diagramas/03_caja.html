@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de Caja</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#9aa3b2;
+    --user:#e8f0fe; --user-b:#2f6fdb;
+    --sys:#efe9fb; --sys-b:#7048c8;
+    --ask:#fff4d6; --ask-b:#d39b00;
+    --stop:#fde8e8; --stop-b:#d33a3a;
+    --ok:#e5f6ec; --ok-b:#1f9d55;
+    --warn:#fff0e0; --warn-b:#e07a10;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:22px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+  section{background:var(--card);border:1px solid #e3e6eb;border-radius:14px;padding:24px 22px;margin:22px 0}
+  .sec-num{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  nav.toc a{background:var(--card);border:1px solid #d9dde3;border-radius:999px;padding:6px 14px;color:var(--ink);text-decoration:none;font-size:14px}
+  nav.toc a:hover{border-color:var(--user-b)}
+
+  .flow{margin-top:18px}
+  .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center}
+  .main{display:flex;justify-content:center}
+  .side{display:flex;align-items:center;gap:10px}
+  .node{position:relative;width:100%;max-width:420px;border:2px solid;border-radius:10px;padding:12px 16px;background:#fff}
+  .node .who{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
+  .node .n{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .node small{display:block;color:var(--muted);margin-top:4px;font-size:13.5px}
+  .node ul{margin:6px 0 0 18px;padding:0;font-size:14.5px}
+  .node.start{background:var(--ok);border-color:var(--ok-b);border-radius:999px;text-align:center;font-weight:600}
+  .node.user{background:var(--user);border-color:var(--user-b)} .node.user .who{color:var(--user-b)}
+  .node.sys{background:var(--sys);border-color:var(--sys-b)} .node.sys .who{color:var(--sys-b)}
+  .node.stop{background:var(--stop);border-color:var(--stop-b);max-width:340px;font-size:14.5px} .node.stop .who{color:var(--stop-b)}
+  .node.warn{background:var(--warn);border-color:var(--warn-b);max-width:340px;font-size:14.5px} .node.warn .who{color:var(--warn-b)}
+  .node.good{background:var(--ok);border-color:var(--ok-b);max-width:340px;font-size:14.5px} .node.good .who{color:var(--ok-b)}
+  .ask{position:relative;width:100%;max-width:420px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;
+       padding:14px 64px;font-weight:600;background:var(--ask-b);
+       clip-path:polygon(14% 0,86% 0,100% 50%,86% 100%,14% 100%,0 50%)}
+  .ask::before{content:"";position:absolute;inset:2px;background:var(--ask);clip-path:inherit;z-index:0}
+  .ask span{position:relative;z-index:1}
+  .ask em{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9a7000;margin-bottom:2px}
+  .ask-wrap{position:relative;width:100%;max-width:420px}
+  .ask-wrap .n{position:absolute;left:-2px;top:-10px;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  .branch{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+  .branch::after{content:"";width:34px;border-top:2px dashed var(--stop-b)}
+  .branch.no{color:var(--stop-b)}
+  .branch.w{color:var(--warn-b)} .branch.w::after{border-color:var(--warn-b)}
+  .branch.g{color:var(--ok-b)} .branch.g::after{border-color:var(--ok-b)}
+  .arrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+  .arrow > div{display:flex;flex-direction:column;align-items:center}
+  .arrow .ln{width:2px;height:26px;background:var(--line)}
+  .arrow .hd{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--line)}
+  .arrow .lbl{font-size:12.5px;font-weight:700;color:var(--ok-b);background:var(--card);padding:0 6px;margin:2px 0}
+  .tip{margin-top:10px;font-size:14px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid #e3e6eb;border-radius:10px;padding:14px;background:#fbfbfc}
+  .card h3{margin:0 0 4px;font-size:16px}
+  .card p{margin:0;font-size:14.5px;color:var(--muted)}
+  .card .big{font-size:22px;font-weight:700;color:var(--ink)}
+  .card.c-ok{border-left:5px solid var(--ok-b)}
+  .card.c-warn{border-left:5px solid var(--warn-b)}
+  .card.c-stop{border-left:5px solid var(--stop-b)}
+  .card.c-user{border-left:5px solid var(--user-b)}
+  .card.c-sys{border-left:5px solid var(--sys-b)}
+  .card.c-gold{border-left:5px solid #C9A227}
+
+  table.ex{border-collapse:collapse;width:100%;max-width:640px;margin-top:10px;font-size:14.5px}
+  table.ex td,table.ex th{border:1px solid #e3e6eb;padding:7px 10px;text-align:left}
+  table.ex th{background:#f2f4f7}
+  table.ex td.r{text-align:right;font-variant-numeric:tabular-nums}
+  table.ex tr.hl td{background:var(--warn)}
+  table.ex tr.ok td{background:var(--ok)}
+  dl.gl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 16px;margin:12px 0 0}
+  dl.gl dt{font-weight:700}
+  dl.gl dd{margin:0;color:var(--muted)}
+  .note{border-left:4px solid var(--user-b);background:var(--user);padding:10px 14px;border-radius:6px;font-size:14.5px;margin-top:14px}
+  .badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700;color:#fff}
+
+  @media (max-width:720px){
+    .step,.arrow{grid-template-columns:1fr}
+    .arrow > div:nth-child(2){display:none}
+    .side{margin:10px 0 0 22px}
+    .ask{padding:14px 48px}
+    dl.gl{grid-template-columns:1fr}
+    dl.gl dd{margin-bottom:8px}
+  }
+  @media print{
+    body{background:#fff} section{break-inside:avoid-page;border-color:#ccc} nav.toc{display:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>¿Cómo funciona la caja?</h1>
+  <p class="lead">La caja es el dinero disponible del negocio durante el día. Se abre al empezar y se cierra al terminar. Mientras está abierta, el sistema suma y resta solo cada sol que entra o sale. <b>Sin caja abierta no se puede prestar, cobrar ni pagar gastos desde caja.</b></p>
+
+  <nav class="toc">
+    <a href="#abrir">1. Abrir la caja</a>
+    <a href="#movimientos">2. Qué suma y qué resta</a>
+    <a href="#anadir">3. Añadir dinero</a>
+    <a href="#gastos">4. Registrar un gasto</a>
+    <a href="#cerrar">5. Arqueo y cierre</a>
+    <a href="#ejemplo">6. Ejemplo de un día</a>
+    <a href="#palabras">7. Palabras clave</a>
+  </nav>
+
+  <!-- ===================== 1. ABRIR ===================== -->
+  <section id="abrir">
+    <span class="sec-num">PARTE 1</span>
+    <h2>Abrir la caja al empezar el día</h2>
+    <p class="lead">Se hace en el menú <b>Caja</b>. Es lo primero que se debe hacer cada día.</p>
+    <div class="flow">
+      <div class="step"><div class="main"><div class="node start">INICIO: empieza el día de trabajo</div></div><div></div></div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>Entra al menú <b>Caja</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">2</span><div class="ask"><span><em>Pregunta</em>¿La caja aparece como “CAJA CERRADA”?</span></div></div></div>
+        <div class="side"><span class="branch g">NO</span><div class="node good"><span class="who">Ya está abierta</span>Aparece <b>“CAJA ABIERTA”</b> con el dinero que hay. Se puede trabajar normalmente.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">3</span><span class="who">Persona que atiende</span>Presiona <b>Aperturar caja</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">4</span><span class="who">Sistema</span>Muestra el <b>último saldo registrado</b> (con lo que se cerró la caja anterior) y lo sugiere como monto de inicio.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">5</span><div class="ask"><span><em>Pregunta</em>¿El dinero que hay realmente es igual al sugerido?</span></div></div></div>
+        <div class="side"><span class="branch w">NO</span><div class="node warn"><span class="who">Se corrige</span>Se escribe el <b>monto real</b> con el que se empieza (por ejemplo, si se retiró o se agregó dinero fuera del sistema).</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ / CORREGIDO</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">6</span><span class="who">Sistema</span>Abre la caja y guarda la <b>fecha y hora de apertura</b> y el <b>monto inicial</b>. Desde ese momento cuenta todo lo que entra y sale.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step"><div class="main"><div class="node start">FIN: ya se puede prestar, cobrar y vender</div></div><div></div></div>
+    </div>
+    <div class="note"><b>¿Se equivocó en el monto inicial?</b> Con la caja abierta, el botón <b>“Editar apertura”</b> permite corregirlo. El sistema mantiene todo lo que entró y salió en el día y solo cambia el punto de partida.</div>
+  </section>
+
+  <!-- ===================== 2. MOVIMIENTOS ===================== -->
+  <section id="movimientos">
+    <span class="sec-num">PARTE 2</span>
+    <h2>Durante el día: ¿qué suma y qué resta en la caja?</h2>
+    <p class="lead">No hay que anotar nada a mano. Cada vez que se hace una de estas operaciones, el sistema actualiza el dinero de la caja solo.</p>
+    <div class="grid">
+      <div class="card c-ok"><h3>➕ SUMAN dinero</h3>
+        <ul style="margin:6px 0 0 18px;padding:0;font-size:14.5px;color:var(--muted)">
+          <li><b>Cobros de cuotas</b> de préstamos.</li>
+          <li><b>Abonos</b> de préstamos en recuperación.</li>
+          <li><b>Pagos de ventas.</b></li>
+          <li><b>Añadir dinero</b> a mano (con contraseña de supervisor).</li>
+          <li>Préstamo <b>anulado</b>: el dinero prestado regresa.</li>
+          <li>Gasto <b>anulado</b>: el dinero del gasto regresa.</li>
+        </ul></div>
+      <div class="card c-stop"><h3>➖ RESTAN dinero</h3>
+        <ul style="margin:6px 0 0 18px;padding:0;font-size:14.5px;color:var(--muted)">
+          <li><b>Préstamos entregados</b> a clientes.</li>
+          <li><b>Gastos</b> pagados con dinero de la caja.</li>
+        </ul>
+        <p style="margin-top:10px">Si la caja no tiene suficiente dinero, el sistema <b>no permite</b> el préstamo ni el gasto.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. AÑADIR DINERO ===================== -->
+  <section id="anadir">
+    <span class="sec-num">PARTE 3</span>
+    <h2>Añadir dinero a la caja</h2>
+    <p class="lead">Se usa cuando se pone más dinero en la caja durante el día (por ejemplo, para poder entregar un préstamo grande).</p>
+    <div class="flow">
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>Con la caja abierta, presiona <b>“Añadir dinero”</b>, escribe el <b>monto</b> y la <b>contraseña de un supervisor</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">2</span><div class="ask"><span><em>Pregunta</em>¿La contraseña es correcta?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span><b>“Necesitas la contraseña de un supervisor.”</b> No se agrega nada.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">3</span><span class="who">Sistema</span><b>Suma el monto</b> a la caja y lo guarda como <b>ingreso manual</b>, con la fecha y hora. Aparece en el arqueo del día.</div></div><div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 4. GASTOS ===================== -->
+  <section id="gastos">
+    <span class="sec-num">PARTE 4</span>
+    <h2>Registrar un gasto de la empresa</h2>
+    <p class="lead">Se hace en el menú <b>Gastos</b>. Sirve para llevar el control de todo lo que gasta el negocio (luz, internet, útiles, movilidad, etc.), salga o no de la caja.</p>
+    <div class="flow">
+      <div class="step"><div class="main"><div class="node start">INICIO: se hizo un gasto</div></div><div></div></div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>Presiona <b>Registrar gasto</b> y llena:
+          <ul>
+            <li><b>Categoría</b> del gasto.</li>
+            <li><b>Fecha</b> (no puede ser una fecha futura).</li>
+            <li><b>Descripción</b> y <b>monto</b>.</li>
+            <li><b>N° de comprobante</b> (opcional).</li>
+            <li><b>¿De dónde salió el dinero?</b> Caja, Banco/Transferencia, Yape/Plin u Otro.</li>
+          </ul></div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">2</span><div class="ask"><span><em>Pregunta</em>¿El dinero salió de la Caja?</span></div></div></div>
+        <div class="side"><span class="branch g">NO</span><div class="node good"><span class="who">Solo se registra</span>El gasto queda anotado para el control, pero <b>no cambia</b> el dinero de la caja.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">3</span><div class="ask"><span><em>Pregunta</em>¿La caja está abierta?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span>La opción “Caja” no se puede elegir. Hay que <b>abrir la caja</b> o elegir otro origen.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">4</span><div class="ask"><span><em>Pregunta</em>¿Hay suficiente dinero en la caja?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span><b>“Saldo insuficiente en caja para este gasto.”</b></div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">5</span><span class="who">Sistema</span>Guarda el gasto y <b>resta el monto</b> de la caja.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step"><div class="main"><div class="node start">FIN: gasto registrado</div></div><div></div></div>
+    </div>
+    <div class="note"><b>Anular un gasto:</b> se debe escribir el <b>motivo</b>. Si el dinero salió de la caja, se devuelve a ella, <b>pero solo si esa caja sigue abierta</b>. Si ya se cerró, el sistema no deja anularlo. El gasto anulado se sigue viendo, pero ya no cuenta en los totales.</div>
+  </section>
+
+  <!-- ===================== 5. CIERRE ===================== -->
+  <section id="cerrar">
+    <span class="sec-num">PARTE 5</span>
+    <h2>Arqueo y cierre al terminar el día</h2>
+    <p class="lead">El <b>arqueo</b> es revisar que el dinero que dice el sistema sea el mismo que hay físicamente en la caja.</p>
+    <div class="flow">
+      <div class="step"><div class="main"><div class="node start">INICIO: termina el día de trabajo</div></div><div></div></div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">1</span><span class="who">Sistema</span>En el menú <b>Caja</b> muestra el <b>Detalle de arqueo</b>:
+          <ul>
+            <li><b>Monto inicial</b> del día.</li>
+            <li><b>Ingresos:</b> cobros de cuotas, abonos y dinero añadido.</li>
+            <li><b>Egresos:</b> préstamos entregados y gastos de caja.</li>
+            <li><b>Saldo actual en caja.</b></li>
+          </ul>
+          <small>Los préstamos y gastos anulados se muestran, pero no se suman.</small></div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">2</span><span class="who">Persona que atiende</span>Descarga el <b>PDF del arqueo</b> si lo necesita y <b>cuenta el dinero</b> que hay físicamente.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">3</span><div class="ask"><span><em>Pregunta</em>¿El dinero contado es igual al saldo del sistema?</span></div></div></div>
+        <div class="side"><span class="branch w">NO</span><div class="node warn"><span class="who">Revisar</span>Antes de cerrar, revisar los movimientos del día para encontrar la diferencia (un pago mal registrado, un gasto no anotado, etc.).</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">4</span><span class="who">Persona que atiende</span>Presiona <b>Cerrar caja</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">5</span><span class="who">Sistema</span>Guarda la <b>fecha y hora de cierre</b>. El saldo final queda guardado y será el monto sugerido al abrir la caja la próxima vez.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step"><div class="main"><div class="node start">FIN: caja cerrada hasta el día siguiente</div></div><div></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== 6. EJEMPLO ===================== -->
+  <section id="ejemplo">
+    <span class="sec-num">PARTE 6</span>
+    <h2>Ejemplo de un día</h2>
+    <table class="ex">
+      <tr><th>Momento</th><th>Operación</th><th>Cambio</th><th>Dinero en caja</th></tr>
+      <tr><td>8:00</td><td>Se abre la caja</td><td class="r">—</td><td class="r">S/ 5,000.00</td></tr>
+      <tr><td>9:30</td><td>Se entrega un préstamo</td><td class="r">− S/ 1,000.00</td><td class="r">S/ 4,000.00</td></tr>
+      <tr><td>11:00</td><td>Se cobran varias cuotas</td><td class="r">+ S/ 800.00</td><td class="r">S/ 4,800.00</td></tr>
+      <tr><td>13:00</td><td>Gasto de movilidad pagado de caja</td><td class="r">− S/ 50.00</td><td class="r">S/ 4,750.00</td></tr>
+      <tr><td>16:00</td><td>Se añade dinero (supervisor)</td><td class="r">+ S/ 500.00</td><td class="r">S/ 5,250.00</td></tr>
+      <tr class="ok"><td>18:00</td><td><b>Cierre de caja</b></td><td class="r"></td><td class="r"><b>S/ 5,250.00</b></td></tr>
+    </table>
+    <p class="tip"><b>Fórmula del arqueo:</b> monto inicial + ingresos − egresos = saldo final.<br>S/ 5,000 + (S/ 800 + S/ 500) − (S/ 1,000 + S/ 50) = <b>S/ 5,250</b>. Al día siguiente, el sistema sugerirá abrir con S/ 5,250.</p>
+  </section>
+
+  <!-- ===================== 7. GLOSARIO ===================== -->
+  <section id="palabras">
+    <span class="sec-num">PARTE 7</span>
+    <h2>Palabras clave</h2>
+    <dl class="gl">
+      <dt>Apertura</dt><dd>Inicio de la caja del día, con el dinero que hay al empezar.</dd>
+      <dt>Monto inicial</dt><dd>El dinero con el que se abre la caja.</dd>
+      <dt>Ingreso</dt><dd>Todo dinero que entra a la caja.</dd>
+      <dt>Egreso</dt><dd>Todo dinero que sale de la caja.</dd>
+      <dt>Ingreso manual</dt><dd>Dinero que se agrega a la caja con el botón “Añadir dinero”.</dd>
+      <dt>Arqueo</dt><dd>Comparar el dinero que dice el sistema con el dinero que hay físicamente.</dd>
+      <dt>Cierre</dt><dd>Fin de la caja del día. Después de cerrar ya no se puede prestar ni cobrar hasta volver a abrir.</dd>
+      <dt>Origen del gasto</dt><dd>De dónde salió el dinero de un gasto. Solo los gastos con origen “Caja” cambian el dinero de la caja.</dd>
+    </dl>
+  </section>
+
+</div>
+</body>
+</html>

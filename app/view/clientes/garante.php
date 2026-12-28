@@ -73,6 +73,8 @@
                             <?php
                             $a = 1;
                             foreach ($garantes as $g){
+                                // En préstamos cancelados el garante deja de existir
+                                if (!empty($g->prestamo_cancelado)) continue;
                                 if($g->cliente_estado==1){
                                     $class = 'text-success';
                                     $estado = 'Activo';

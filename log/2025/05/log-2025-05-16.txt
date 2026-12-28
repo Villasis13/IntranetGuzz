@@ -1,0 +1,89 @@
+2025-05-16 17:40:31[UTC -5] [ip] ::1 [lugar] Caja|traer_estado_caja [texto] SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'fecha_caja) = CONVERT(date, GETDATE())' at line 1
+2025-05-16 17:41:57[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:41:57[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:42:12[UTC -5] [ip] ::1 [lugar] Caja|traer_estado_caja [texto] SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'fecha_caja) = CONVERT(date, GETDATE())' at line 1
+2025-05-16 17:42:35[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:42:35[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:43:19[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:43:19[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:43:50[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:43:50[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:43:52[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:43:52[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:43:52[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\clientes\inicio.php: 164[MESSAGGE]number_format(): Passing null to parameter #1 ($num) of type float is deprecated
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 21[MESSAGGE]Undefined variable $dni_cliente
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 50[MESSAGGE]Undefined variable $id_cliente
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 55[MESSAGGE]Undefined variable $nombre
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 65[MESSAGGE]Undefined variable $id_cliente
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 113[MESSAGGE]Undefined variable $fecha
+
+2025-05-16 17:44:05[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 132[MESSAGGE]Undefined variable $garante
+
+2025-05-16 17:44:30[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:44:30[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:44:56[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:44:56[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:44:56[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\clientes\inicio.php: 164[MESSAGGE]number_format(): Passing null to parameter #1 ($num) of type float is deprecated
+
+2025-05-16 17:45:03[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:45:03[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 21[MESSAGGE]Undefined variable $dni_cliente
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 50[MESSAGGE]Undefined variable $id_cliente
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 55[MESSAGGE]Undefined variable $nombre
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 65[MESSAGGE]Undefined variable $id_cliente
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 113[MESSAGGE]Undefined variable $fecha
+
+2025-05-16 17:45:15[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 132[MESSAGGE]Undefined variable $garante
+
+2025-05-16 17:45:22[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:45:22[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:45:34[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:45:34[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:46:52[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:46:52[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:46:52[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\clientes\inicio.php: 164[MESSAGGE]number_format(): Passing null to parameter #1 ($num) of type float is deprecated
+
+2025-05-16 17:47:14[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $select declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:47:14[UTC -5] [ip] ::1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 174[MESSAGGE]Optional parameter $where declared before required parameter $pdo is implicitly treated as a required parameter
+
+2025-05-16 17:47:23[UTC -5] [ip] ::1 [lugar] Caja|traer_estado_caja [texto] SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'fecha_caja) = CONVERT(date, GETDATE())' at line 1

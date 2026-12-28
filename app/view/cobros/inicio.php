@@ -6,6 +6,7 @@
             <i class="fa fa-percent me-2"></i>Ver Descuentos
         </a>
     </div>
+    <?php require _VIEW_PATH_ . 'prestamos/avisos_recuperacion.php'; ?>
 
     <div class="card shadow mb-4">
         <div class="card-header bg-primary py-3">

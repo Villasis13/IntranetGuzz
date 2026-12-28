@@ -33,10 +33,11 @@ function toggle_celular2() {
     if (visible) {
         $div.slideUp(150);
         $('#cliente_celular2').val('');
-        $('#btn_add_celular2').html('<i class="fa fa-plus"></i>').attr('title', 'Agregar segundo celular');
+        $('#cliente_celular3').val('');
+        $('#btn_add_celular2').html('<i class="fa fa-plus"></i>').attr('title', 'Agregar 2° y 3° celular');
     } else {
         $div.slideDown(150);
-        $('#btn_add_celular2').html('<i class="fa fa-minus"></i>').attr('title', 'Quitar segundo celular');
+        $('#btn_add_celular2').html('<i class="fa fa-minus"></i>').attr('title', 'Quitar 2° y 3° celular');
         $('#cliente_celular2').focus();
     }
 }
@@ -139,6 +140,7 @@ function guardar_editar_clientes(){
     var cliente_fecha_nacimiento = $('#cliente_fecha_nacimiento').val();
     var cliente_celular = $('#cliente_celular').val();
     var cliente_celular2 = $('#cliente_celular2').val();
+    var cliente_celular3 = $('#cliente_celular3').val();
     var cliente_correo = $('#cliente_correo').val();
     var cliente_nro_tarjeta = $('#cliente_nro_tarjeta').val();
     var cliente_clave = $('#cliente_clave').val();
@@ -173,6 +175,11 @@ function guardar_editar_clientes(){
     if (valor && cliente_celular2 && !/^[0-9]+$/.test(cliente_celular2)) {
         respuesta('El Celular 2 solo debe contener números', 'error');
         $('#cliente_celular2').css('border', 'solid red');
+        valor = false;
+    }
+    if (valor && cliente_celular3 && !/^[0-9]+$/.test(cliente_celular3)) {
+        respuesta('El Celular 3 solo debe contener números', 'error');
+        $('#cliente_celular3').css('border', 'solid red');
         valor = false;
     }
 
@@ -214,6 +221,7 @@ function guardar_editar_clientes(){
         datos.append('cliente_direcciones', JSON.stringify(cliente_direcciones));
         datos.append('cliente_celular', cliente_celular);
         datos.append('cliente_celular2', cliente_celular2);
+        datos.append('cliente_celular3', cliente_celular3);
         datos.append('cliente_correo', cliente_correo);
         datos.append('cliente_nro_tarjeta', cliente_nro_tarjeta);
         datos.append('cliente_clave', cliente_clave);
@@ -429,13 +437,15 @@ function editar_clientes(id_cliente){
         }
         $('#cliente_celular').val(almacenar.cliente_celular);
         var cel2 = almacenar.cliente_celular2 || '';
+        var cel3 = almacenar.cliente_celular3 || '';
         $('#cliente_celular2').val(cel2);
-        if (cel2) {
+        $('#cliente_celular3').val(cel3);
+        if (cel2 || cel3) {
             $('#div_celular2').show();
-            $('#btn_add_celular2').html('<i class="fa fa-minus"></i>').attr('title', 'Quitar segundo celular');
+            $('#btn_add_celular2').html('<i class="fa fa-minus"></i>').attr('title', 'Quitar 2° y 3° celular');
         } else {
             $('#div_celular2').hide();
-            $('#btn_add_celular2').html('<i class="fa fa-plus"></i>').attr('title', 'Agregar segundo celular');
+            $('#btn_add_celular2').html('<i class="fa fa-plus"></i>').attr('title', 'Agregar 2° y 3° celular');
         }
         $('#cliente_correo').val(almacenar.cliente_correo);
         $('#cliente_nro_tarjeta').val(almacenar.cliente_nro_tarjeta);
@@ -490,8 +500,9 @@ function limpiar_clientes(){
     agregarDireccion();
     $('#cliente_celular').val('');
     $('#cliente_celular2').val('');
+    $('#cliente_celular3').val('');
     $('#div_celular2').hide();
-    $('#btn_add_celular2').html('<i class="fa fa-plus"></i>').attr('title', 'Agregar segundo celular');
+    $('#btn_add_celular2').html('<i class="fa fa-plus"></i>').attr('title', 'Agregar 2° y 3° celular');
     $('#cliente_correo').val('');
     $('#cliente_nro_tarjeta').val('');
     $('#cliente_clave').val('');

@@ -1,0 +1,2 @@
+2026-11-30 12:36:40[UTC -5] [ip] 0 [lugar] EstadoResultados|fila [texto] SQLSTATE[42S22]: Column not found: 1054 Unknown column 'v.id_prestamos' in 'where clause'
+2026-11-30 12:36:40[UTC -5] [ip] 0 [lugar] EstadoResultados|fila [texto] SQLSTATE[42S22]: Column not found: 1054 Unknown column 'v.id_prestamos' in 'where clause'

@@ -5,8 +5,8 @@ $estado = intval($data_prestamo->prestamo_estado ?? 0);
 $estados_info = [
     1 => ['label' => 'Activo',            'badge' => 'success',   'icono' => 'fa-check-circle'],
     2 => ['label' => 'Cancelado',         'badge' => 'secondary', 'icono' => 'fa-lock'],
-    3 => ['label' => 'Antiguo',           'badge' => 'info',      'icono' => 'fa-archive'],
-    4 => ['label' => 'Antiguo Cancelado', 'badge' => 'secondary', 'icono' => 'fa-lock'],
+    3 => ['label' => 'En recuperación',   'badge' => 'info',      'icono' => 'fa-archive'],
+    4 => ['label' => 'Recuperado',        'badge' => 'secondary', 'icono' => 'fa-lock'],
     5 => ['label' => 'Anulado',           'badge' => 'danger',    'icono' => 'fa-ban'],
 ];
 
@@ -39,7 +39,7 @@ $info_estado = $estados_info[$estado] ?? ['label' => 'Desconocido', 'badge' => '
             <?php elseif ($estado === 2 || $estado === 4): ?>
                 Este préstamo ha sido cancelado y se encuentra cerrado.
             <?php elseif ($estado === 3): ?>
-                Este préstamo figura como antiguo. Puede consultarse pero no admite nuevas operaciones.
+                Este préstamo está en recuperación (cartera morosa). Puede consultarse pero no admite nuevas operaciones.
             <?php endif; ?>
         </p>
     </div>
@@ -77,6 +77,25 @@ $info_estado = $estados_info[$estado] ?? ['label' => 'Desconocido', 'badge' => '
                         <label class="fw-bold">Interés:</label>
 						<?= $data_prestamo->prestamo_interes ?> %
                     </div>
+                    <div class="info-group mb-3">
+                        <label class="fw-bold">Salió de:</label>
+                        <?php if (!empty($data_prestamo->desembolso_metodo_nombre)): ?>
+                            <?= DesgloseMetodos::badge($data_prestamo->desembolso_metodo_nombre) ?>
+                            <?= htmlspecialchars($data_prestamo->prestamo_desembolso_cuenta ?? '') ?>
+                            <?php if (!empty($data_prestamo->prestamo_desembolso_operacion)): ?>
+                                <small class="text-muted">Op. <?= htmlspecialchars($data_prestamo->prestamo_desembolso_operacion) ?></small>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <span class="text-muted">Sin registrar</span>
+                        <?php endif; ?>
+                    </div>
+                    <?php if (floatval($data_prestamo->prestamo_comision ?? 0) > 0): ?>
+                    <div class="info-group mb-3">
+                        <label class="fw-bold">Entregado al cliente:</label>
+                        S/ <?= number_format($data_prestamo->prestamo_monto - $data_prestamo->prestamo_comision, 2) ?>
+                        <small class="text-muted">(comisión S/ <?= number_format($data_prestamo->prestamo_comision, 2) ?>)</small>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

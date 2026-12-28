@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\laragon\\\\www\\\\IntranetGuzz\" -Filter \"*migration*\" -Recurse -ErrorAction SilentlyContinue)",
+      "Bash(Select-Object -First 20)",
+      "Bash(grep *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\laragon\\\\www\\\\IntranetGuzz\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(findstr /R \"pago_diario_fecha|pago_diario_monto\" app\\\\models\\\\*.php app\\\\controllers\\\\*.php)",
+      "Bash(deuda\")",
+      "Bash(dir C:\\\\laragon\\\\www\\\\IntranetGuzz\\\\app\\\\view\\\\cobros *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\laragon\\\\www\\\\IntranetGuzz\\\\app\\\\Http\\\\Controllers\" -Recurse -Filter \"*.php\")",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\laragon\\\\www\\\\IntranetGuzz\" -Recurse -Directory)",
+      "Bash(Format-Table FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\laragon\\\\www\\\\IntranetGuzz\" -Recurse -Directory -ErrorAction SilentlyContinue)"
+    ]
+  }
+}

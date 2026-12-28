@@ -1,0 +1,471 @@
+2026-05-23 12:37:30[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\AdminController.php: 30[MESSAGGE]Creation of dynamic property AdminController::$nav is deprecated
+
+2026-05-23 12:37:30[UTC -5] [ip] 127.0.0.1 [lugar] Prestamos|prestamos_hoy [texto] SQLSTATE[42S22]: Column not found: 1054 Unknown column 'prestamo_fecha' in 'where clause'
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 9[MESSAGGE]Creation of dynamic property Builder::$pdo is deprecated
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 49[MESSAGGE]Creation of dynamic property PrestamosController::$nav is deprecated
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 53[MESSAGGE]Undefined array key "dni_post"
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 23[MESSAGGE]Undefined variable $data_cliente
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 23[MESSAGGE]Attempt to read property "cliente_dni" on null
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 48[MESSAGGE]Undefined variable $data_cliente
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 48[MESSAGGE]Attempt to read property "id_cliente" on null
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Undefined variable $data_cliente
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 53[MESSAGGE]Attempt to read property "cliente_nombre" on null
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Undefined variable $data_cliente
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Attempt to read property "cliente_apellido_paterno" on null
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Undefined variable $data_cliente
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 54[MESSAGGE]Attempt to read property "cliente_apellido_materno" on null
+
+2026-05-23 12:38:28[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\view\prestamos\inicio.php: 65[MESSAGGE]Undefined variable $data_cliente
+
+2026-05-23 12:38:31[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 9[MESSAGGE]Creation of dynamic property Builder::$pdo is deprecated
+
+2026-05-23 12:38:31[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 72[MESSAGGE]Creation of dynamic property PrestamosController::$nav is deprecated
+
+2026-05-23 12:38:33[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 9[MESSAGGE]Creation of dynamic property Builder::$pdo is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 2 IN C:\laragon\www\IntranetGuzz\app\controllers\PrestamosController.php: 432[MESSAGGE]Undefined property: stdClass::$prestamo_fecha
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:38:34[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\view\pdf\fpdf\fpdf.php: 578[MESSAGGE]Function utf8_decode() is deprecated
+
+2026-05-23 12:55:44[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 9[MESSAGGE]Creation of dynamic property Builder::$pdo is deprecated
+
+2026-05-23 12:55:44[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\CobrosController.php: 135[MESSAGGE]Creation of dynamic property CobrosController::$nav is deprecated
+
+2026-05-23 13:00:02[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\models\Builder.php: 9[MESSAGGE]Creation of dynamic property Builder::$pdo is deprecated
+
+2026-05-23 13:00:02[UTC -5] [ip] 127.0.0.1 [lugar] Excepcion No Manejada [texto] [LEVEL]: 8192 IN C:\laragon\www\IntranetGuzz\app\controllers\CobrosController.php: 135[MESSAGGE]Creation of dynamic property CobrosController::$nav is deprecated
+

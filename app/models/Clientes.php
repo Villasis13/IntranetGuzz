@@ -70,6 +70,32 @@ class Clientes
             return [];
         }
     }
+    // Clientes sin actividad en los últimos $meses meses, indexados por id_cliente.
+    // Actividad = préstamo otorgado o pago registrado. Si nunca tuvo préstamos, cuenta la fecha
+    // de registro / última edición del cliente. Devuelve [id_cliente => fecha de la última actividad].
+    const MESES_INACTIVIDAD = 6;
+    public function clientes_sin_actividad($meses = self::MESES_INACTIVIDAD){
+        try{
+            $sql = 'SELECT c.id_cliente,
+                           GREATEST(COALESCE(DATE(c.cliente_fecha), \'1000-01-01\'),
+                                    COALESCE((SELECT DATE(MAX(p.prestamo_fecha_emision)) FROM prestamos p
+                                              WHERE p.id_cliente = c.id_cliente), \'1000-01-01\'),
+                                    COALESCE((SELECT DATE(MAX(pg.pago_fecha)) FROM pagos pg
+                                              WHERE pg.id_cliente = c.id_cliente), \'1000-01-01\')) AS ultima_actividad
+                    FROM clientes c
+                    HAVING ultima_actividad < ?';
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute([date('Y-m-d', strtotime('-' . (int)$meses . ' months'))]);
+            $r = array();
+            foreach ($stm->fetchAll() as $f) {
+                $r[$f->id_cliente] = $f->ultima_actividad === '1000-01-01' ? null : $f->ultima_actividad;
+            }
+            return $r;
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            return [];
+        }
+    }
     public function listar_documentos_x_id($id_cliente){
         try{
             $sql = 'SELECT id_cliente_documento, cliente_documento_tipo, cliente_documento_descripcion,
@@ -173,7 +199,9 @@ class Clientes
     }
     public function listar_clientes_garantes($id){
         try{
-            $sql = 'select * from prestamos as p
+            // prestamo_cancelado: en esos préstamos el garante ya no se lista (deja de existir)
+            $sql = 'select *, (p.prestamo_estado in (2,4) or p.prestamo_saldo_pagar <= 0) as prestamo_cancelado
+                    from prestamos as p
          			inner join clientes as c on c.id_cliente = p.prestamo_garante
 		 			where p.id_cliente = ?';
             $stm = $this->pdo->prepare($sql);

@@ -198,6 +198,20 @@ function validar_monto_linea(){
 }
 
 // Muestra los campos propios de vehículo solo cuando el tipo de garantía es "Vehículo"
+// Check "Registrar garantía / garante": apagado por defecto.
+// Al apagarlo se limpian los campos para que no se envíe nada por error.
+function toggle_garantia_garante() {
+    if ($('#check_garantia').is(':checked')) {
+        $('#div_garantia_garante').slideDown(200);
+    } else {
+        $('#div_garantia_garante').slideUp(200);
+        $('#div_garantia_garante').find('input[type="text"], input[type="file"], textarea, select').val('').css('border', '');
+        $('#prestamo_garante').val('').trigger('change');
+        $('#forzar_garante').val('0');
+        ajustar_campos_garantia();
+    }
+}
+
 function ajustar_campos_garantia() {
     if ($('#garantia_tipo').val() === 'Vehículo') {
         $('#div_garantia_vehiculo').show();
@@ -207,34 +221,77 @@ function ajustar_campos_garantia() {
     }
 }
 
+// Autorización para prestar a un cliente moroso (se pide una vez y se reenvía en cada intento)
+var autorizacion_moroso = null;
+
+function pedir_autorizacion_moroso() {
+    Swal.fire({
+        title: 'Cliente MOROSO',
+        html: '<p class="mb-2">Para otorgar este préstamo se requiere la autorización de administración o gerencia.</p>' +
+              '<input id="sw_auth_usuario" class="swal2-input" placeholder="Usuario del administrador" autocomplete="off">' +
+              '<input id="sw_auth_clave" type="password" class="swal2-input" placeholder="Contraseña" autocomplete="new-password">' +
+              '<textarea id="sw_auth_motivo" class="swal2-textarea" placeholder="Motivo de la autorización"></textarea>',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Autorizar y registrar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#b91c1c',
+        focusConfirm: false,
+        preConfirm: function () {
+            var u = $.trim($('#sw_auth_usuario').val());
+            var c = $('#sw_auth_clave').val();
+            var m = $.trim($('#sw_auth_motivo').val());
+            if (!u || !c || !m) {
+                Swal.showValidationMessage('Complete usuario, contraseña y motivo');
+                return false;
+            }
+            return { usuario: u, clave: c, motivo: m };
+        }
+    }).then(function (r) {
+        if (r.isConfirmed) {
+            autorizacion_moroso = r.value;
+            guardar_prestamo();
+        }
+    });
+}
+
 function guardar_prestamo() {
+    if ($('#cliente_moroso').val() === '1' && !autorizacion_moroso) {
+        pedir_autorizacion_moroso();
+        return;
+    }
     var valor = true;
     var id_cliente = $('#id_cliente').val();
     var prestamo_monto = $('#monto_prestamo').val();
     var prestamo_interes = $('#interes').val();
     var prestamo_tipo_pago = $('input[name="tipo_pago2"]:checked').val();
 
-    // Semanal y Mensual llevan cuotas fijas: se normaliza antes de enviar
+    // Semanal lleva cuotas fijas: se normaliza antes de enviar
     var cuotas_fijas = cuotas_fijas_de(prestamo_tipo_pago);
     if (cuotas_fijas !== null) {
         $('#prestamo_num_cuotas').val(cuotas_fijas);
     }
-    var prestamo_num_cuotas = $('#prestamo_num_cuotas').val();
+    // Mensual: el campo trae los días del plazo y el préstamo es de una sola cuota
+    var es_mensual = String(prestamo_tipo_pago).toLowerCase() === 'mensual';
+    var prestamo_plazo_dias = es_mensual ? $('#prestamo_num_cuotas').val() : '';
+    var prestamo_num_cuotas = es_mensual ? 1 : $('#prestamo_num_cuotas').val();
     var prestamo_fecha = $('#fecha_prestamo2').val();
     var prestamo_prox_cobro = $('#fecha_prox_cobro2').val();
     var prestamo_fecha_inicio = $('#prestamo_fecha_inicio').val();
-    var garantia_tipo = $('#garantia_tipo').val();
-    var garantia_nombre = $.trim($('#garantia_nombre').val());
-    var garantia_descripcion = $.trim($('#garantia_descripcion').val());
-    var garantia_estado = $('#garantia_estado').val();
-    var garantia_valor_real = $('#garantia_valor_real').val();
-    var garantia_valor_asignado = $('#garantia_valor_asignado').val();
+    // Garantía y garante solo se envían si el check está activo
+    var con_garantia = $('#check_garantia').is(':checked');
+    var garantia_tipo = con_garantia ? $('#garantia_tipo').val() : '';
+    var garantia_nombre = con_garantia ? $.trim($('#garantia_nombre').val()) : '';
+    var garantia_descripcion = con_garantia ? $.trim($('#garantia_descripcion').val()) : '';
+    var garantia_estado = con_garantia ? $('#garantia_estado').val() : '';
+    var garantia_valor_real = con_garantia ? $('#garantia_valor_real').val() : '';
+    var garantia_valor_asignado = con_garantia ? $('#garantia_valor_asignado').val() : '';
     var es_vehiculo = garantia_tipo === 'Vehículo';
     var garantia_placa = es_vehiculo ? $.trim($('#garantia_placa').val()).toUpperCase() : '';
     var garantia_chasis = es_vehiculo ? $.trim($('#garantia_chasis').val()).toUpperCase() : '';
     var garantia_anho = es_vehiculo ? $('#garantia_anho').val() : '';
     var garantia_color = es_vehiculo ? $.trim($('#garantia_color').val()) : '';
-    var prestamo_garante = $('#prestamo_garante').val();
+    var prestamo_garante = con_garantia ? $('#prestamo_garante').val() : '';
     var prestamo_motivo = $('#prestamo_motivo').val();
     var prestamo_comentario = $('#prestamo_comentario').val();
     var select_domingos = $('#select_domingos').val();
@@ -244,46 +301,47 @@ function guardar_prestamo() {
     valor = validar_campo_vacio('id_cliente', id_cliente, valor);
     valor = validar_campo_vacio('monto_prestamo', prestamo_monto, valor);
     valor = validar_campo_vacio('interes', prestamo_interes, valor);
-    valor = validar_campo_vacio('prestamo_num_cuotas', prestamo_num_cuotas, valor);
+    valor = validar_campo_vacio('prestamo_num_cuotas', $('#prestamo_num_cuotas').val(), valor);
+    if (valor && es_mensual && !(parseInt(prestamo_plazo_dias) > 0)) {
+        respuesta('Ingrese la cantidad de días del plazo mensual', 'error');
+        $('#prestamo_num_cuotas').css('border', 'solid #ff4d4d');
+        valor = false;
+    }
     valor = validar_campo_vacio('fecha_prestamo2', prestamo_fecha, valor);
     valor = validar_campo_vacio('fecha_prox_cobro2', prestamo_prox_cobro, valor);
-    valor = validar_campo_vacio('garantia_tipo', garantia_tipo, valor);
-    valor = validar_campo_vacio('garantia_nombre', garantia_nombre, valor);
-    valor = validar_campo_vacio('garantia_estado', garantia_estado, valor);
-    valor = validar_campo_vacio('garantia_valor_real', garantia_valor_real, valor);
-    valor = validar_campo_vacio('garantia_valor_asignado', garantia_valor_asignado, valor);
-    if (es_vehiculo) {
-        valor = validar_campo_vacio('garantia_placa', garantia_placa, valor);
-        valor = validar_campo_vacio('garantia_chasis', garantia_chasis, valor);
-        valor = validar_campo_vacio('garantia_anho', garantia_anho, valor);
-        valor = validar_campo_vacio('garantia_color', garantia_color, valor);
-    }
+    // Los campos de la garantía son opcionales: solo se validan si se llenaron
     valor = validar_campo_vacio('prestamo_motivo', prestamo_motivo, valor);
     valor = validar_campo_vacio('prestamo_comentario', prestamo_comentario, valor);
     valor = validar_campo_vacio('prestamo_fecha_inicio', prestamo_fecha_inicio, valor);
 
-    if (valor && parseFloat(garantia_valor_asignado) > parseFloat(garantia_valor_real)) {
+    if (valor && garantia_valor_real !== '' && garantia_valor_asignado !== ''
+        && parseFloat(garantia_valor_asignado) > parseFloat(garantia_valor_real)) {
         respuesta('El valor asignado como garantía no puede ser mayor al valor real del bien', 'error');
         $('#garantia_valor_asignado').css('border', 'solid #ff4d4d');
         valor = false;
     }
     var anho_actual = new Date().getFullYear() + 1;
-    if (valor && es_vehiculo && (garantia_anho.length !== 4 || garantia_anho < 1950 || garantia_anho > anho_actual)) {
+    if (valor && es_vehiculo && garantia_anho !== '' && (garantia_anho.length !== 4 || garantia_anho < 1950 || garantia_anho > anho_actual)) {
         respuesta('Ingrese un año de vehículo válido (1950 - ' + anho_actual + ')', 'error');
         $('#garantia_anho').css('border', 'solid #ff4d4d');
         valor = false;
     }
 
-    if(valor){
+    var origen = valor ? datos_origen_dinero() : null;
+    if(valor && origen){
         $.ajax({
             type: "POST",
             url: urlweb + "api/prestamos/guardar_prestamo",
-            data: {
+            data: crear_form_data({
+                origen_metodo: origen.origen_metodo,
+                origen_cuenta: origen.origen_cuenta,
+                origen_operacion: origen.origen_operacion,
                 id_cliente: id_cliente,
                 prestamo_monto: prestamo_monto,
                 prestamo_interes: prestamo_interes,
                 prestamo_tipo_pago: prestamo_tipo_pago,
                 prestamo_num_cuotas: prestamo_num_cuotas,
+                prestamo_plazo_dias: prestamo_plazo_dias,
                 prestamo_fecha: prestamo_fecha,
                 prestamo_prox_cobro: prestamo_prox_cobro,
                 prestamo_fecha_inicio: prestamo_fecha_inicio,
@@ -301,8 +359,14 @@ function guardar_prestamo() {
                 prestamo_motivo: prestamo_motivo,
                 prestamo_comentario: prestamo_comentario,
                 select_domingos: select_domingos,
-                forzar_garante: forzar
-            },
+                con_garantia: con_garantia ? 1 : 0,
+                forzar_garante: forzar,
+                auth_usuario: autorizacion_moroso ? autorizacion_moroso.usuario : '',
+                auth_clave: autorizacion_moroso ? autorizacion_moroso.clave : '',
+                auth_motivo: autorizacion_moroso ? autorizacion_moroso.motivo : ''
+            }, { 'garantia_fotos[]': con_garantia ? '#garantia_fotos' : null }),
+            processData: false,
+            contentType: false,
             dataType: 'json',
             success:function (r) {
                 switch (r.result.code) {
@@ -322,7 +386,7 @@ function guardar_prestamo() {
                     case 4:
                         Swal.fire({
                             title: 'Garante ya asociado',
-                            text: 'Esta persona ya está asociada como garante en otro préstamo. ¿Desea continuar igual?',
+                            text: 'Esta persona ya es garante de otro préstamo vigente. Si continúa, este será su segundo y último préstamo como garante: después ya no podrá ser garante de nadie más. ¿Desea continuar?',
                             icon: 'warning',
                             showCancelButton: true,
                             confirmButtonColor: '#28a745',
@@ -336,11 +400,25 @@ function guardar_prestamo() {
                             }
                         });
                         break;
+                    case 8:
+                        respuesta('Esta persona ya es garante de 2 préstamos vigentes (límite). No puede ser garante de otro.', 'error');
+                        break;
                     case 5:
                         respuesta('El garante no puede ser el mismo titular del préstamo.', 'error');
                         break;
                     case 6:
-                        respuesta('Revise los datos de la garantía: hay campos obligatorios vacíos o valores no válidos.', 'error');
+                        respuesta('Revise los datos de la garantía: hay valores no válidos.', 'error');
+                        break;
+                    case 9:
+                        autorizacion_moroso = null;
+                        pedir_autorizacion_moroso();
+                        break;
+                    case 10:
+                        autorizacion_moroso = null;
+                        respuesta('Autorización no válida: usuario o contraseña incorrectos, o el usuario no es administrador.', 'error');
+                        break;
+                    case 11:
+                        respuesta('Indique de dónde sale el dinero del préstamo y la cuenta.', 'error');
                         break;
                     default:
                         respuesta('¡Algo catastrofico ha ocurrido!', 'error');
@@ -362,7 +440,7 @@ function transferir_prestamo(id_prestamos){
         success:function (r) {
             switch (r.result.code) {
                 case 1:
-                    respuesta('¡Préstamo Transferido a Antiguo!', 'success');
+                    respuesta('¡Préstamo pasado a Recuperación!', 'success');
                     setTimeout(function () {
                         location.reload();
                     }, 1000);
@@ -428,7 +506,7 @@ function guardar_pago_prestamo(){
         $.ajax({
             type: "POST",
             url: urlweb + "api/cobros/guardar_pago",
-            data: {
+            data: crear_form_data({
                 id_prestamo : id_prestamo,
                 id_pago: id_pago,
                 id_pagos: id_pagos,
@@ -444,7 +522,9 @@ function guardar_pago_prestamo(){
                 pago_observacion: pago_observacion,
                 cuenta_receptora: cuenta_receptora,
                 descuento: descuento
-            },
+            }, { 'comprobante_pago[]': '#comprobante_pago' }),
+            processData: false,
+            contentType: false,
             dataType: 'json',
             beforeSend: function () {
                 cambiar_estado_boton(boton, 'Guardando...', true);
@@ -468,6 +548,7 @@ function guardar_pago_prestamo(){
                         break;
                     case 6:
                     case 7:
+                    case 8:
                         respuesta(r.result.message, 'error');
                         cambiar_estado_boton(boton, 'Confirmar Pago', false);
                         break;
@@ -587,10 +668,11 @@ function obtenerDiasDelMes() {
 
 // ==========================================
 // CUOTAS BLOQUEADAS SEGÚN MODALIDAD
-// Semanal y Mensual tienen un número de cuotas fijo; Diario sigue siendo flexible.
+// Semanal tiene un número de cuotas fijo; Diario sigue siendo flexible.
+// Mensual es una sola cuota, pero el usuario digita los días del plazo.
 // Debe coincidir con PrestamosController::cuotas_segun_modalidad().
 // ==========================================
-const CUOTAS_POR_MODALIDAD = { semanal: 4, mensual: 1 };
+const CUOTAS_POR_MODALIDAD = { semanal: 4 };
 
 /** Cuotas que corresponden a la modalidad, o null si es libre (diario). */
 function cuotas_fijas_de(tipoPago) {
@@ -608,10 +690,20 @@ function ajustar_interfaz_tipo_pago(conservar_cuotas = false) {
     let cuotasFijas = cuotas_fijas_de(tipoPago);
     let $campo      = $('#prestamo_num_cuotas');
 
-    if (cuotasFijas === null) {
+    if (tipoPago === 'mensual') {
+        // MENSUAL: una sola cuota; el usuario digita los días del plazo
+        $('#label_cuotas_dias').html('Días del Plazo <span class="text-danger">*</span>');
+        $campo.prop('readonly', false).attr('max', 365).removeClass('bg-light cuotas-bloqueadas');
+        $('#texto_cuotas_fijas').text('1 cuota al final del plazo');
+        $('#aviso_cuotas_fijas').show();
+
+        if (!conservar_cuotas || !(parseInt($campo.val()) > 0)) {
+            $campo.val(obtenerDiasDelMes());
+        }
+    } else if (cuotasFijas === null) {
         // DIARIO: el usuario define los días a pagar
         $('#label_cuotas_dias').html('Días a Pagar <span class="text-danger">*</span>');
-        $campo.prop('readonly', false).removeClass('bg-light cuotas-bloqueadas');
+        $campo.prop('readonly', false).attr('max', 31).removeClass('bg-light cuotas-bloqueadas');
         $('#aviso_cuotas_fijas').hide();
 
         if (!conservar_cuotas) {
@@ -619,7 +711,7 @@ function ajustar_interfaz_tipo_pago(conservar_cuotas = false) {
             $campo.val((incluirDom === 'si') ? obtenerDiasDelMes() : 26);
         }
     } else {
-        // SEMANAL / MENSUAL: número de cuotas fijo, no editable.
+        // SEMANAL: número de cuotas fijo, no editable.
         // Se fuerza siempre (incluso con conservar_cuotas) porque lo define la modalidad.
         $('#label_cuotas_dias').html('Número de Cuotas <span class="text-danger">*</span>');
         $campo.val(cuotasFijas).prop('readonly', true).addClass('bg-light cuotas-bloqueadas');
@@ -641,6 +733,10 @@ function calcular_cuota() {
     let monto = parseFloat(montoStr) || 0;
     let porcentajeInteres = parseFloat(interesStr) || 0;
     let cuotas = parseInt(cuotasStr) || 1;
+    // Mensual: el campo son los días del plazo, la deuda se paga en una sola cuota
+    if ($('input[name="tipo_pago2"]:checked').val()?.toLowerCase() === 'mensual') {
+        cuotas = 1;
+    }
 
     let cuota_redondeada = 0;
     let cuota_real_sin_redondear = 0;
@@ -666,10 +762,19 @@ function cambiar_proximo_cobro() {
     if (!fechaBaseStr) return;
 
     let fecha = new Date(fechaBaseStr + 'T00:00:00');
-    fecha.setDate(fecha.getDate() + 1);
-
     let tipoPago = $('input[name="tipo_pago2"]:checked').val()?.toLowerCase();
     let incluirDomingos = $('#select_domingos').val();
+
+    if (tipoPago === 'mensual') {
+        // Mensual: la única cuota vence a los días digitados (domingo pasa a lunes)
+        fecha.setDate(fecha.getDate() + (parseInt($('#prestamo_num_cuotas').val()) || 0));
+        if (fecha.getDay() === 0) fecha.setDate(fecha.getDate() + 1);
+        let fm = fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0') + '-' + String(fecha.getDate()).padStart(2, '0');
+        $('#fecha_prox_cobro2').val(fm);
+        return;
+    }
+
+    fecha.setDate(fecha.getDate() + 1);
 
     // Todos los tipos: primer pago = fecha de inicio = emisión + 1 día (sin espera adicional)
     // La frecuencia (diario/semanal/mensual) aplica a los pagos siguientes, no al primero
@@ -756,6 +861,7 @@ function cambiar_metodo_pago() {
     $('#num_operacion').val('');
     $('#nombre_titular').val('');
     $('#banco_entidad').val('');
+    $('#comprobante_pago').val('');
     $('#monto_vuelto').val('0.00');
     $('#dar_vuelto').prop('checked', false);
     $('#grupo_dar_vuelto').hide();
@@ -820,7 +926,50 @@ function calcular_vuelto() {
         }
     }
 
+    mostrar_aviso_pago_parcial(monto_recibido, monto_pagar);
     actualizar_resumen();
+}
+
+// Si se recibe menos que el total, explica cómo se repartirá el dinero (igual que guardar_pago):
+// cuotas completas en orden y un abono a la cuota donde se acaba el dinero.
+function mostrar_aviso_pago_parcial(monto_recibido, monto_pagar) {
+    let $aviso = $('#aviso_pago_parcial');
+    if (!(monto_recibido > 0 && monto_recibido < monto_pagar)) {
+        $aviso.hide();
+        return;
+    }
+
+    let dinero    = Math.round(monto_recibido * 100);
+    let descuento = Math.round((parseFloat($('#descontar_cantidad').val()) || 0) * 100);
+    let completas = [];
+    let abono     = null;
+
+    cuotas_seleccionadas().forEach(function (c) {
+        let monto     = Math.round(c.monto * 100);
+        let desc_fila = Math.min(descuento, monto);
+        descuento    -= desc_fila;
+        let neto      = monto - desc_fila;
+        if (abono || (dinero <= 0 && desc_fila <= 0)) return;
+        let pagado = Math.min(dinero, neto);
+        dinero    -= pagado;
+        if (pagado >= neto) {
+            completas.push(c.numero);
+        } else {
+            abono = { numero: c.numero, pagado: pagado / 100, falta: (neto - pagado) / 100 };
+        }
+    });
+
+    let texto = '<i class="fa fa-exclamation-triangle me-1"></i> <strong>Pago parcial:</strong> ';
+    if (completas.length > 0) {
+        texto += completas.length + (completas.length === 1 ? ' cuota completa' : ' cuotas completas')
+              +  ' (' + completas.join(', ') + ')';
+    }
+    if (abono) {
+        texto += (completas.length > 0 ? ' + ' : '') + 'abono de S/ ' + abono.pagado.toFixed(2)
+              +  ' a la cuota ' + abono.numero + ', que queda pendiente por S/ ' + abono.falta.toFixed(2);
+    }
+    texto += '. Las cuotas que no alcance a cubrir seguirán pendientes.';
+    $aviso.html(texto).show();
 }
 
 function aplicar_descuento() {
@@ -1057,4 +1206,260 @@ function actualizar_resumen() {
     } else {
         $li.attr('style', 'display: none;');
     }
+}
+
+// ==========================================
+// EDITAR GARANTÍA / GARANTE (Prestamos/prestamos)
+// Solo se editan la garantía y el garante de un préstamo ya registrado.
+// ==========================================
+function ajustar_campos_garantia_editar() {
+    if ($('#eg_garantia_tipo').val() === 'Vehículo') {
+        $('#eg_div_vehiculo').show();
+    } else {
+        $('#eg_div_vehiculo').hide();
+    }
+}
+
+function abrir_editar_garantia(boton) {
+    var d = JSON.parse(boton.getAttribute('data-prestamo') || '{}');
+    $('#eg_id_prestamos').val(d.id);
+    $('#eg_forzar_garante').val('0');
+    $('#eg_cliente').text(d.cliente || '');
+    $('#eg_garantia_tipo').val(d.tipo || '');
+    $('#eg_garantia_nombre').val(d.nombre || '');
+    $('#eg_garantia_estado').val(d.estado || '');
+    $('#eg_garantia_descripcion').val(d.descripcion || '');
+    $('#eg_garantia_valor_real').val(d.valor_real || '');
+    $('#eg_garantia_valor_asignado').val(d.valor_asig || '');
+    $('#eg_garantia_placa').val(d.placa || '');
+    $('#eg_garantia_chasis').val(d.chasis || '');
+    $('#eg_garantia_anho').val(d.anho || '');
+    $('#eg_garantia_color').val(d.color || '');
+    $('#eg_prestamo_garante').val(d.garante ? String(d.garante) : '').trigger('change');
+    $('#editarGarantia input, #editarGarantia select, #editarGarantia textarea').css('border', '');
+
+    // Préstamos antiguos: solo tienen la garantía como texto libre; se muestra como referencia
+    if (!d.tipo && !d.nombre && d.texto) {
+        $('#eg_texto_anterior').html('<b>Garantía registrada anteriormente:</b> ').append(document.createTextNode(d.texto)).show();
+    } else {
+        $('#eg_texto_anterior').hide();
+    }
+    ajustar_campos_garantia_editar();
+    $('#eg_garantia_fotos').val('');
+    cargar_fotos_garantia(d.id);
+}
+
+// Galería de fotos de la garantía dentro del modal
+function cargar_fotos_garantia(id_prestamos) {
+    var $cont = $('#eg_fotos').html('<small class="text-muted">Cargando fotos...</small>');
+    $.ajax({
+        type: 'POST',
+        url: urlweb + 'api/prestamos/fotos_garantia',
+        data: { id_prestamos: id_prestamos },
+        dataType: 'json',
+        success: function (r) {
+            var fotos = (r.result && r.result.fotos) || [];
+            $cont.empty();
+            if (!fotos.length) {
+                $cont.html('<small class="text-muted">Aún no hay fotos registradas.</small>');
+                return;
+            }
+            fotos.forEach(function (f) {
+                var $item = $('<div class="border rounded p-1 text-center" style="width:110px;"></div>');
+                var $link = $('<a target="_blank"></a>').attr('href', f.url);
+                if (f.imagen) {
+                    $link.append($('<img style="width:100px;height:75px;object-fit:cover;">').attr('src', f.url).attr('alt', f.nombre));
+                } else {
+                    $link.append('<i class="fa fa-file-pdf-o fa-3x text-danger"></i>');
+                }
+                var $borrar = $('<button type="button" class="btn btn-sm btn-link text-danger p-0 d-block mx-auto">Quitar</button>')
+                    .on('click', function () { eliminar_foto_garantia(f.id, id_prestamos); });
+                $item.append($link).append($borrar);
+                $cont.append($item);
+            });
+        },
+        error: function () {
+            $cont.html('<small class="text-danger">No se pudieron cargar las fotos.</small>');
+        }
+    });
+}
+
+function eliminar_foto_garantia(id_adjunto, id_prestamos) {
+    if (!confirm('¿Quitar esta foto de la garantía?')) return;
+    $.ajax({
+        type: 'POST',
+        url: urlweb + 'api/prestamos/eliminar_foto_garantia',
+        data: { id_adjunto: id_adjunto },
+        dataType: 'json',
+        success: function (r) {
+            if (r.result.code === 1) {
+                cargar_fotos_garantia(id_prestamos);
+            } else {
+                respuesta('No se pudo quitar la foto', 'error');
+            }
+        }
+    });
+}
+
+/**
+ * Arma un FormData con los datos y los archivos de los inputs indicados,
+ * para enviar archivos por AJAX (se usa con processData: false y contentType: false).
+ * datos: {campo: valor | [valores]}; archivos: {'campo[]': '#selector_input' | null}
+ */
+function crear_form_data(datos, archivos) {
+    var fd = new FormData();
+    $.each(datos, function (k, v) {
+        if ($.isArray(v)) {
+            v.forEach(function (x) { fd.append(k + '[]', x); });
+        } else if (v !== undefined && v !== null) {
+            fd.append(k, v);
+        }
+    });
+    $.each(archivos || {}, function (campo, selector) {
+        var input = selector ? $(selector)[0] : null;
+        if (input && input.files) {
+            for (var i = 0; i < input.files.length; i++) fd.append(campo, input.files[i]);
+        }
+    });
+    return fd;
+}
+
+function guardar_editar_garantia() {
+    var valor = true;
+    var es_vehiculo = $('#eg_garantia_tipo').val() === 'Vehículo';
+    var real = $('#eg_garantia_valor_real').val();
+    var asignado = $('#eg_garantia_valor_asignado').val();
+    var anho = es_vehiculo ? $('#eg_garantia_anho').val() : '';
+
+    if (real !== '' && asignado !== '' && parseFloat(asignado) > parseFloat(real)) {
+        respuesta('El valor asignado como garantía no puede ser mayor al valor real del bien', 'error');
+        $('#eg_garantia_valor_asignado').css('border', 'solid #ff4d4d');
+        valor = false;
+    }
+    var anho_max = new Date().getFullYear() + 1;
+    if (valor && anho !== '' && (anho.length !== 4 || anho < 1950 || anho > anho_max)) {
+        respuesta('Ingrese un año de vehículo válido (1950 - ' + anho_max + ')', 'error');
+        $('#eg_garantia_anho').css('border', 'solid #ff4d4d');
+        valor = false;
+    }
+    if (!valor) return;
+
+    $.ajax({
+        type: 'POST',
+        url: urlweb + 'api/prestamos/editar_garantia_garante',
+        data: crear_form_data({
+            id_prestamos: $('#eg_id_prestamos').val(),
+            garantia_tipo: $('#eg_garantia_tipo').val(),
+            garantia_nombre: $.trim($('#eg_garantia_nombre').val()),
+            garantia_estado: $('#eg_garantia_estado').val(),
+            garantia_descripcion: $.trim($('#eg_garantia_descripcion').val()),
+            garantia_valor_real: real,
+            garantia_valor_asignado: asignado,
+            garantia_placa: es_vehiculo ? $.trim($('#eg_garantia_placa').val()).toUpperCase() : '',
+            garantia_chasis: es_vehiculo ? $.trim($('#eg_garantia_chasis').val()).toUpperCase() : '',
+            garantia_anho: anho,
+            garantia_color: es_vehiculo ? $.trim($('#eg_garantia_color').val()) : '',
+            prestamo_garante: $('#eg_prestamo_garante').val(),
+            forzar_garante: $('#eg_forzar_garante').val()
+        }, { 'garantia_fotos[]': '#eg_garantia_fotos' }),
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        beforeSend: function () {
+            $('#eg_btn_guardar').prop('disabled', true);
+        },
+        complete: function () {
+            $('#eg_btn_guardar').prop('disabled', false);
+        },
+        success: function (r) {
+            switch (r.result.code) {
+                case 1:
+                    if (r.result.message && r.result.message !== 'OK') {
+                        respuesta('Datos guardados. ' + r.result.message, 'warning');
+                        setTimeout(function () { location.reload(); }, 3000);
+                    } else {
+                        respuesta('¡Garantía y garante actualizados!', 'success');
+                        setTimeout(function () { location.reload(); }, 1000);
+                    }
+                    break;
+                case 4:
+                    Swal.fire({
+                        title: 'Garante ya asociado',
+                        text: 'Esta persona ya es garante de otro préstamo vigente. Si continúa, este será su segundo y último préstamo como garante: después ya no podrá ser garante de nadie más. ¿Desea continuar?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#28a745',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Sí, continuar',
+                        cancelButtonText: 'Cancelar'
+                    }).then(function (result) {
+                        if (result.isConfirmed) {
+                            $('#eg_forzar_garante').val('1');
+                            guardar_editar_garantia();
+                        }
+                    });
+                    break;
+                case 8:
+                    respuesta('Esta persona ya es garante de 2 préstamos vigentes (límite). No puede ser garante de otro.', 'error');
+                    break;
+                case 5:
+                    respuesta('El garante no puede ser el mismo titular del préstamo.', 'error');
+                    break;
+                case 6:
+                    respuesta('Revise los datos de la garantía: hay valores no válidos.', 'error');
+                    break;
+                case 7:
+                    respuesta('Este préstamo no se puede editar (anulado o inexistente).', 'error');
+                    break;
+                default:
+                    respuesta('Error al guardar los cambios', 'error');
+            }
+        },
+        error: function () {
+            respuesta('Error de comunicación con el servidor', 'error');
+        }
+    });
+}
+
+$(document).ready(function () {
+    // Select2 del garante dentro del modal de edición
+    if ($('#eg_prestamo_garante').length > 0 && $.fn.select2) {
+        $('#eg_prestamo_garante').select2({
+            width: '100%',
+            placeholder: 'Sin garante',
+            allowClear: true,
+            dropdownParent: $('#editarGarantia')
+        });
+    }
+});
+
+// ==========================================
+// HABILITAR VENTA DE GARANTÍA (Prestamos/prestamos)
+// ==========================================
+function habilitar_venta_garantia(id_prestamos, check) {
+    var habilitar = check.checked ? 1 : 0;
+    $.ajax({
+        type: 'POST',
+        url: urlweb + 'api/prestamos/habilitar_venta_garantia',
+        data: { id_prestamos: id_prestamos, habilitar: habilitar },
+        dataType: 'json',
+        success: function (r) {
+            var mensajes = {
+                3: 'Este préstamo no tiene garantía registrada.',
+                4: 'El préstamo está cancelado o anulado: su garantía no se puede vender.',
+                5: 'La garantía ya fue vendida.'
+            };
+            if (r.result.code === 1) {
+                respuesta(habilitar ? 'Venta de garantía habilitada' : 'Venta de garantía deshabilitada', 'success');
+                setTimeout(function () { location.reload(); }, 800);
+            } else {
+                check.checked = !check.checked;
+                respuesta(mensajes[r.result.code] || 'Error al guardar', 'error');
+            }
+        },
+        error: function () {
+            check.checked = !check.checked;
+            respuesta('Error de comunicación con el servidor', 'error');
+        }
+    });
 }

@@ -43,9 +43,29 @@ class Ventas
     }
     public function listar_datos_pagos_ventas($id_v){
         try {
-            $sql = 'SELECT * FROM ventas_pagos where id_venta = ?';
+            $sql = 'SELECT vp.*, mp.metodo_pago_nombre FROM ventas_pagos vp
+                    LEFT JOIN metodos_pago mp ON mp.id_metodo_pago = vp.venta_pago_metodo
+                    WHERE vp.id_venta = ?';
             $stm = $this->pdo->prepare($sql);
             $stm->execute([$id_v]);
+            return $stm->fetchAll();
+        } catch (Throwable $e) {
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            return [];
+        }
+    }
+    // Cobros de ventas desde la apertura de caja (para el arqueo)
+    public function listar_pagos_desde($fecha_apertura){
+        try {
+            $sql = 'SELECT vp.*, v.venta_producto, c.cliente_nombre, c.cliente_apellido_paterno, mp.metodo_pago_nombre
+                    FROM ventas_pagos vp
+                    INNER JOIN ventas v ON v.id_venta = vp.id_venta
+                    INNER JOIN clientes c ON c.id_cliente = v.id_cliente
+                    LEFT JOIN metodos_pago mp ON mp.id_metodo_pago = vp.venta_pago_metodo
+                    WHERE vp.venta_pago_fecha >= ? AND vp.venta_pago_estado = 1 AND vp.venta_pago_monto > 0
+                    ORDER BY vp.venta_pago_fecha';
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute([$fecha_apertura]);
             return $stm->fetchAll();
         } catch (Throwable $e) {
             $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);

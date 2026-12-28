@@ -149,6 +149,8 @@
                 </div>
             </div>-->
 
+            <?php require _VIEW_PATH_ . 'caja/campos_origen_dinero.php'; ?>
+
             <div class="text-center mt-4">
                 <button onclick="guardar_pago_venta()" type="submit" class="btn btn-lg btn-primary px-5">
                     <i class="fa fa-check-circle me-2"></i>Confirmar Pago
@@ -168,4 +170,5 @@
     }
 </style>
 <script src="<?php echo _SERVER_ . _JS_;?>domain.js"></script>
-<script src="<?php echo _SERVER_ . _JS_;?>ventas.js"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>origen_dinero.js?v=<?= filemtime(_JS_ . 'origen_dinero.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>ventas.js?v=<?= filemtime(_JS_ . 'ventas.js') ?>"></script>

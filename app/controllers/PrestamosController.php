@@ -7,6 +7,10 @@ require 'app/models/Caja.php';
 require 'app/models/Archivo.php';
 require 'app/models/Cobros.php';
 require 'app/models/Prestamos.php';
+require_once 'app/models/Adjuntos.php';
+require_once 'app/models/OrigenDinero.php';
+require_once 'app/models/DesgloseMetodos.php';
+require_once 'app/models/PdfFirma.php';
 
 //use Codedge\Fpdf\Fpdf\Fpdf;
 require 'app/view/pdf/fpdf/fpdf.php';
@@ -27,6 +31,8 @@ class PrestamosController
     private $builder;
     private $prestamos;
     private $cobros;
+    private $adjuntos;
+    private $origen;
     public function __construct()
     {
         //Instancias especificas del controlador
@@ -43,6 +49,8 @@ class PrestamosController
         $this->builder = new Builder();
         $this->prestamos = new Prestamos();
         $this->cobros = new Cobros();
+        $this->adjuntos = new Adjuntos();
+        $this->origen = new OrigenDinero();
     }
     public function inicio(){
         try{
@@ -52,9 +60,17 @@ class PrestamosController
 			if($listar_estado_caja == 1){
 				if($_POST['dni_post']){
 					$data_cliente = $this->clientes->listar_x_dni($_POST['dni_post']);
+					// Motivos por los que se pasó a moroso (para el aviso)
+					$motivos_moroso = ($data_cliente && intval($data_cliente->cliente_estado) === 0)
+						? $this->clientes->motivos_morosos($data_cliente->id_cliente) : array();
 				}
 			}
 			$clientes_g = $this->clientes->todos_clientes();
+			// Origen del dinero y comisión Yape / Plin
+			$metodos_origen   = $this->origen->metodos();
+			$cuentas_origen   = $this->origen->cuentas();
+			$tarifas_comision = $this->origen->tarifas();
+			$es_desembolso    = true;
 			
             require _VIEW_PATH_ . 'header.php';
             require _VIEW_PATH_ . 'navbar.php';
@@ -72,8 +88,12 @@ class PrestamosController
             $this->nav = new Navbar();
             $navs = $this->nav->listar_menus($this->encriptar->desencriptar($_SESSION['ru'],_FULL_KEY_));
             // Aplica el interés de los préstamos cuyo plazo venció con saldo (una vez por periodo)
+            // (y pasa a recuperación los que llevan 4 meses sin pagar)
             $this->cobros->aplicar_intereses_vencidos();
+            $avisos_recuperacion = $this->cobros->avisos_recuperacion();
 			$prestamos_general = $this->prestamos->listar_prestamos();
+			// Para el modal "Editar garantía / garante"
+			$clientes_g = $this->clientes->todos_clientes();
             require _VIEW_PATH_ . 'header.php';
             require _VIEW_PATH_ . 'navbar.php';
             require _VIEW_PATH_ . 'prestamos/prestamos.php';
@@ -399,7 +419,8 @@ class PrestamosController
     }
 
     // Arma y valida los datos de la garantía enviados desde Prestamos/inicio.
-    // Devuelve null si falta un dato obligatorio o los valores no son coherentes.
+    // Todos los campos son opcionales; solo se valida lo que se haya llenado.
+    // Devuelve null si algún valor ingresado no es coherente.
     // prestamo_garantia guarda un resumen legible para las vistas que solo leen ese campo.
     private function datos_garantia()
     {
@@ -407,77 +428,82 @@ class PrestamosController
         $nombre      = trim($_POST['garantia_nombre'] ?? '');
         $descripcion = trim($_POST['garantia_descripcion'] ?? '');
         $estado      = trim($_POST['garantia_estado'] ?? '');
-        $valor_real  = $_POST['garantia_valor_real'] ?? '';
-        $valor_asig  = $_POST['garantia_valor_asignado'] ?? '';
+        $valor_real  = trim($_POST['garantia_valor_real'] ?? '');
+        $valor_asig  = trim($_POST['garantia_valor_asignado'] ?? '');
 
-        if ($tipo === '' || $nombre === '' || $estado === '' || !is_numeric($valor_real) || !is_numeric($valor_asig)) {
+        if ($valor_real !== '') {
+            if (!is_numeric($valor_real) || (float)$valor_real <= 0) return null;
+            $valor_real = round((float)$valor_real, 2);
+        }
+        if ($valor_asig !== '') {
+            if (!is_numeric($valor_asig) || (float)$valor_asig <= 0) return null;
+            $valor_asig = round((float)$valor_asig, 2);
+        }
+        if ($valor_real !== '' && $valor_asig !== '' && $valor_asig > $valor_real) {
             return null;
         }
-        $valor_real = round((float)$valor_real, 2);
-        $valor_asig = round((float)$valor_asig, 2);
-        if ($valor_real <= 0 || $valor_asig <= 0 || $valor_asig > $valor_real) {
-            return null;
-        }
 
-        $placa = $chasis = $anho = $color = null;
-        $resumen = $tipo . ': ' . $nombre;
+        $placa = $chasis = $anho = $color = '';
         if ($tipo === 'Vehículo') {
             $placa  = strtoupper(trim($_POST['garantia_placa'] ?? ''));
             $chasis = strtoupper(trim($_POST['garantia_chasis'] ?? ''));
-            $anho   = (int)($_POST['garantia_anho'] ?? 0);
+            $anho   = trim($_POST['garantia_anho'] ?? '');
             $color  = trim($_POST['garantia_color'] ?? '');
-            if ($placa === '' || $chasis === '' || $color === '' || $anho < 1950 || $anho > (int)date('Y') + 1) {
+            if ($anho !== '' && (!ctype_digit($anho) || (int)$anho < 1950 || (int)$anho > (int)date('Y') + 1)) {
                 return null;
             }
-            $resumen .= ' | Placa: ' . $placa . ' | Chasis: ' . $chasis . ' | Año: ' . $anho . ' | Color: ' . $color;
-        }
-        $resumen .= ' | Estado: ' . $estado;
-        if ($descripcion !== '') {
-            $resumen .= ' | ' . $descripcion;
         }
 
+        $partes = array();
+        if ($tipo !== '' || $nombre !== '') $partes[] = trim($tipo . ($tipo !== '' && $nombre !== '' ? ': ' : '') . $nombre);
+        if ($placa !== '')  $partes[] = 'Placa: ' . $placa;
+        if ($chasis !== '') $partes[] = 'Chasis: ' . $chasis;
+        if ($anho !== '')   $partes[] = 'Año: ' . $anho;
+        if ($color !== '')  $partes[] = 'Color: ' . $color;
+        if ($estado !== '') $partes[] = 'Estado: ' . $estado;
+        if ($descripcion !== '') $partes[] = $descripcion;
+
         return array(
-            'prestamo_garantia'                => mb_substr($resumen, 0, 1000),
-            'prestamo_garantia_tipo'           => $tipo,
-            'prestamo_garantia_nombre'         => $nombre,
+            'prestamo_garantia'                => mb_substr(implode(' | ', $partes), 0, 1000),
+            'prestamo_garantia_tipo'           => $tipo !== '' ? $tipo : null,
+            'prestamo_garantia_nombre'         => $nombre !== '' ? $nombre : null,
             'prestamo_garantia_descripcion'    => $descripcion !== '' ? $descripcion : null,
-            'prestamo_garantia_estado'         => $estado,
-            'prestamo_garantia_valor_real'     => $valor_real,
-            'prestamo_garantia_valor_asignado' => $valor_asig,
-            'prestamo_garantia_placa'          => $placa,
-            'prestamo_garantia_chasis'         => $chasis,
-            'prestamo_garantia_anho'           => $anho,
-            'prestamo_garantia_color'          => $color,
+            'prestamo_garantia_estado'         => $estado !== '' ? $estado : null,
+            'prestamo_garantia_valor_real'     => $valor_real !== '' ? $valor_real : null,
+            'prestamo_garantia_valor_asignado' => $valor_asig !== '' ? $valor_asig : null,
+            'prestamo_garantia_placa'          => $placa !== '' ? $placa : null,
+            'prestamo_garantia_chasis'         => $chasis !== '' ? $chasis : null,
+            'prestamo_garantia_anho'           => $anho !== '' ? (int)$anho : null,
+            'prestamo_garantia_color'          => $color !== '' ? $color : null,
         );
     }
 
     // Detalle de la garantía como pares etiqueta => valor, para imprimirla en los documentos.
     // Préstamos anteriores al registro estructurado solo tienen el texto libre de prestamo_garantia.
+    // Como los campos son opcionales, solo se incluyen los que tienen valor.
     private function detalle_garantia($prestamo)
     {
-        if (empty($prestamo->prestamo_garantia_nombre)) {
+        $campos = array(
+            'Tipo'           => $prestamo->prestamo_garantia_tipo,
+            'Bien'           => $prestamo->prestamo_garantia_nombre,
+            'Placa'          => $prestamo->prestamo_garantia_placa,
+            'Chasis'         => $prestamo->prestamo_garantia_chasis,
+            'Año'            => $prestamo->prestamo_garantia_anho,
+            'Color'          => $prestamo->prestamo_garantia_color,
+            'Estado'         => $prestamo->prestamo_garantia_estado,
+            'Descripción'    => $prestamo->prestamo_garantia_descripcion,
+            'Valor Real'     => $prestamo->prestamo_garantia_valor_real !== null ? 'S/. ' . number_format($prestamo->prestamo_garantia_valor_real, 2) : null,
+            'Valor Asignado' => $prestamo->prestamo_garantia_valor_asignado !== null ? 'S/. ' . number_format($prestamo->prestamo_garantia_valor_asignado, 2) : null,
+        );
+        $detalle = array_filter($campos, function ($valor) {
+            return $valor !== null && trim((string)$valor) !== '';
+        });
+
+        if (empty($detalle)) {
             return trim((string)$prestamo->prestamo_garantia) !== ''
                 ? array('Garantía' => $prestamo->prestamo_garantia)
                 : array();
         }
-
-        $detalle = array(
-            'Tipo'  => $prestamo->prestamo_garantia_tipo,
-            'Bien'  => $prestamo->prestamo_garantia_nombre,
-        );
-        if ($prestamo->prestamo_garantia_tipo === 'Vehículo') {
-            $detalle['Placa']  = $prestamo->prestamo_garantia_placa;
-            $detalle['Chasis'] = $prestamo->prestamo_garantia_chasis;
-            $detalle['Año']    = $prestamo->prestamo_garantia_anho;
-            $detalle['Color']  = $prestamo->prestamo_garantia_color;
-        }
-        $detalle['Estado'] = $prestamo->prestamo_garantia_estado;
-        if (!empty($prestamo->prestamo_garantia_descripcion)) {
-            $detalle['Descripción'] = $prestamo->prestamo_garantia_descripcion;
-        }
-        $detalle['Valor Real']     = 'S/. ' . number_format($prestamo->prestamo_garantia_valor_real, 2);
-        $detalle['Valor Asignado'] = 'S/. ' . number_format($prestamo->prestamo_garantia_valor_asignado, 2);
-
         return $detalle;
     }
 
@@ -499,6 +525,58 @@ class PrestamosController
                 $_POST['prestamo_num_cuotas'] ?? 1
             );
 
+            // Check "Registrar garantía / garante" apagado: se descarta lo que llegue de esos campos
+            if (($_POST['con_garantia'] ?? '1') !== '1') {
+                foreach (array('garantia_tipo', 'garantia_nombre', 'garantia_descripcion', 'garantia_estado',
+                               'garantia_valor_real', 'garantia_valor_asignado', 'garantia_placa',
+                               'garantia_chasis', 'garantia_anho', 'garantia_color', 'prestamo_garante') as $campo) {
+                    $_POST[$campo] = '';
+                }
+            }
+
+            // Mensual: una sola cuota que vence a los N días digitados por el usuario
+            $es_mensual = strtolower(trim((string)($_POST['prestamo_tipo_pago'] ?? ''))) === 'mensual';
+            $plazo_dias = null;
+            if ($es_mensual) {
+                $plazo_dias = (int)($_POST['prestamo_plazo_dias'] ?? 0);
+                if ($plazo_dias < 1) {
+                    throw new Exception('Ingrese la cantidad de días del plazo mensual');
+                }
+            }
+
+            // De dónde sale el dinero (método y cuenta) y comisión Yape / Plin, calculada en el servidor.
+            // La comisión se descuenta de lo que recibe el cliente; la deuda es por el monto completo.
+            $origen = $this->origen->leer($_POST, true);
+            if (!$origen) {
+                echo json_encode(array("result" => array("code" => 11, "message" => 'Indique de dónde sale el dinero del préstamo', "id_p" => 0)));
+                return;
+            }
+            $comision = $this->origen->comision($origen->nombre, $_POST['prestamo_monto'] ?? 0);
+            $monto_entregado = round((float)($_POST['prestamo_monto'] ?? 0) - $comision, 2);
+
+            // ==========================================
+            // CLIENTE MOROSO: requiere autorización de administración / gerencia
+            // (usuario y contraseña de un SuperAdmin o Admin, y el motivo)
+            // ==========================================
+            $cliente_solicitante = $this->clientes->listar_x_id((int)($_POST['id_cliente'] ?? 0));
+            $nota_autorizacion = '';
+            if ($cliente_solicitante && intval($cliente_solicitante->cliente_estado) === 0) {
+                $auth_usuario = trim($_POST['auth_usuario'] ?? '');
+                $auth_motivo  = trim($_POST['auth_motivo'] ?? '');
+                if ($auth_usuario === '') {
+                    echo json_encode(array("result" => array("code" => 9, "message" => 'Cliente moroso: requiere autorización', "id_p" => 0)));
+                    return;
+                }
+                $autorizador = $this->prestamos->validar_autorizador($auth_usuario, $_POST['auth_clave'] ?? '');
+                if (!$autorizador || $auth_motivo === '') {
+                    echo json_encode(array("result" => array("code" => 10, "message" => 'Autorización no válida', "id_p" => 0)));
+                    return;
+                }
+                $nota_autorizacion = '[CLIENTE MOROSO - Préstamo autorizado por ' . $autorizador->usuario_nickname
+                    . ' (' . $autorizador->rol_nombre . ') el ' . date('d/m/Y H:i') . '. Motivo: ' . $auth_motivo . '] ';
+                $_POST['prestamo_comentario'] = $nota_autorizacion . ($_POST['prestamo_comentario'] ?? '');
+            }
+
             // Aseguramos que ambos valores sean enteros para una comparación exacta
             $id_cliente = !empty($_POST['id_cliente']) ? (int)$_POST['id_cliente'] : 0;
             $garante = !empty($_POST['prestamo_garante']) ? (int)$_POST['prestamo_garante'] : 0;
@@ -512,17 +590,21 @@ class PrestamosController
                 $result = 5;
             } else {
                 // Si pasa la validación, continuamos con el flujo normal
-                $validar_duplicidad=$this->prestamos->duplicidad_garante($garante);
+                // Límite de garante: máximo 2 préstamos vigentes por persona.
+                // Con 1 se avisa que será su última vez (4); con 2 ya no puede (8).
+                $garantias_vigentes = $garante > 0 ? $this->prestamos->contar_garantias_vigentes($garante) : 0;
                 $ultima_caja = $this->caja->listar_ultima_caja();
                 $fecha= $_POST['prestamo_fecha']. ' ' . date('H:i:s');
                 $forzar = isset($_POST['forzar_garante']) && $_POST['forzar_garante'] == '1';
 
-                if ($validar_duplicidad && !$forzar){
+                if ($garantias_vigentes >= Prestamos::LIMITE_GARANTE) {
+                    $result = 8;
+                } elseif ($garantias_vigentes > 0 && !$forzar){
                     $result=4;
                 } else {
                     $monto_caja_abierta = $this->caja->traer_datos_caja();
 
-                    if(($monto_caja_abierta->monto_caja - $_POST['prestamo_monto'])>=0){
+                    if(($monto_caja_abierta->monto_caja - $monto_entregado)>=0){
                         $mt = microtime(true);
 
                         // ==========================================
@@ -535,6 +617,7 @@ class PrestamosController
                             'prestamo_interes'       => $_POST['prestamo_interes'],
                             'prestamo_tipo_pago'     => $_POST['prestamo_tipo_pago'],
                             'prestamo_num_cuotas'    => $_POST['prestamo_num_cuotas'],
+                            'prestamo_plazo_dias'    => $plazo_dias,
                             'prestamo_fecha_inicio'  => $_POST['prestamo_fecha_inicio'],
 
                             // ==========================================
@@ -554,6 +637,10 @@ class PrestamosController
                             'prestamo_comentario'    => $_POST['prestamo_comentario'],
                             'prestamo_domingo'       => $_POST['select_domingos'],
                             'prestamo_mt'            => $mt,
+                            'prestamo_desembolso_metodo'    => $origen->id_metodo,
+                            'prestamo_desembolso_cuenta'    => $origen->cuenta,
+                            'prestamo_desembolso_operacion' => $origen->operacion,
+                            'prestamo_comision'             => $comision,
                             'prestamo_estado'        => 1
                         ), $garantia));
 
@@ -566,7 +653,9 @@ class PrestamosController
                                 // Primer movimiento del historial: el préstamo otorgado (capital + interés pactado)
                                 $this->cobros->registrar_movimiento($id_generado, 'desembolso', 0, 0,
                                     'Préstamo otorgado: capital S/ ' . number_format((float)$_POST['prestamo_monto'], 2)
-                                    . ' + interés ' . floatval($_POST['prestamo_interes']) . '%', null, $usuario);
+                                    . ' + interés ' . floatval($_POST['prestamo_interes']) . '%. Entregado por ' . $origen->nombre
+                                    . ($origen->cuenta ? ' (' . $origen->cuenta . ')' : '') . ': S/ ' . number_format($monto_entregado, 2)
+                                    . ($comision > 0 ? ', comisión S/ ' . number_format($comision, 2) : ''), null, $usuario);
 
                                 // ==========================================
                                 // 2. GUARDAR LAS CUOTAS
@@ -589,8 +678,9 @@ class PrestamosController
                                         $fecha_iterador->add(new DateInterval('P1D'));
                                     }
                                 } elseif ($tipo_pago == 'mensual') {
+                                    // Vence a los días digitados desde la emisión
                                     $fecha_iterador = clone $fecha_emision_base;
-                                    $fecha_iterador->add(new DateInterval('P1M'));
+                                    $fecha_iterador->add(new DateInterval('P' . $plazo_dias . 'D'));
                                     if ($fecha_iterador->format('w') == 0) {
                                         $fecha_iterador->add(new DateInterval('P1D'));
                                     }
@@ -627,7 +717,7 @@ class PrestamosController
                                             $fecha_iterador->add(new DateInterval('P1D'));
                                         }
                                     } else if ($tipo_pago == 'mensual') {
-                                        $fecha_iterador->add(new DateInterval('P1M'));
+                                        $fecha_iterador->add(new DateInterval('P' . $plazo_dias . 'D'));
                                         if ($fecha_iterador->format('w') == 0) {
                                             $fecha_iterador->add(new DateInterval('P1D'));
                                         }
@@ -645,10 +735,16 @@ class PrestamosController
                                 $this->builder->update("clientes",array('cliente_credito' => $monto_actual,),array('id_cliente' => $_POST['id_cliente'],));
 
                                 $this->builder->update("caja",array(
-                                    'monto_caja' => $monto_caja_abierta->monto_caja - $_POST['prestamo_monto'],
+                                    // Sale lo entregado al cliente: la comisión se queda en la cuenta
+                                    'monto_caja' => $monto_caja_abierta->monto_caja - $monto_entregado,
                                 ),array(
                                     'id_caja' => $monto_caja_abierta->id_caja
                                 ));
+
+                                // Fotos del estado del bien (solo si se registró garantía)
+                                if (($_POST['con_garantia'] ?? '1') === '1') {
+                                    $this->adjuntos->guardar('garantia_fotos', 'garantia', $id_generado, $usuario);
+                                }
 
                                 $result = 1; // ÉXITO TOTAL
 
@@ -667,6 +763,101 @@ class PrestamosController
         echo json_encode(array("result" => array("code" => $result, "message" => $message, "id_p" => $id_generado)));
     }
 
+
+    /**
+     * Edición de un préstamo ya registrado: SOLO la garantía y el garante.
+     * Montos, cuotas y fechas no se tocan. Usa la misma validación que guardar_prestamo.
+     * Códigos: 1 ok | 2 error | 4 garante ya asociado (confirmar) | 5 garante = titular
+     *          | 6 garantía inválida | 7 préstamo no editable | 8 garante llegó al límite
+     */
+    public function editar_garantia_garante()
+    {
+        $result = 2;
+        $message = 'OK';
+        try {
+            $id_prestamo = (int)($_POST['id_prestamos'] ?? 0);
+            $prestamo = $id_prestamo > 0 ? $this->prestamos->listar_x_id($id_prestamo) : null;
+
+            if (!$prestamo || intval($prestamo->prestamo_estado) === 5) {
+                $result = 7; // no existe o está anulado
+            } else {
+                $id_cliente = (int)$prestamo->id_cliente;
+                $garante = !empty($_POST['prestamo_garante']) ? (int)$_POST['prestamo_garante'] : 0;
+                $forzar = isset($_POST['forzar_garante']) && $_POST['forzar_garante'] == '1';
+                $garantia = $this->datos_garantia();
+
+                if ($garantia === null) {
+                    $result = 6;
+                } elseif ($garante > 0 && $garante === $id_cliente) {
+                    $result = 5;
+                } elseif ($garante > 0 && $garante !== (int)$prestamo->prestamo_garante
+                          && $this->prestamos->contar_garantias_vigentes($garante, $id_prestamo) >= Prestamos::LIMITE_GARANTE) {
+                    // Ya es garante de 2 préstamos vigentes: no puede serlo de otro
+                    $result = 8;
+                } elseif ($garante > 0 && $garante !== (int)$prestamo->prestamo_garante
+                          && $this->prestamos->contar_garantias_vigentes($garante, $id_prestamo) > 0 && !$forzar) {
+                    // Ya garantiza 1 préstamo vigente: se avisa que este será el último
+                    $result = 4;
+                } else {
+                    $result = $this->builder->update('prestamos', array_merge($garantia, array(
+                        'prestamo_garante' => $garante > 0 ? $garante : '',
+                    )), array(
+                        'id_prestamos' => $id_prestamo
+                    ));
+                    if ($result == 1) {
+                        // Fotos nuevas del estado del bien
+                        $id_usuario_ed = $this->encriptar->desencriptar($_SESSION['c_u'], _FULL_KEY_);
+                        $rechazadas = $this->adjuntos->guardar('garantia_fotos', 'garantia', $id_prestamo, $id_usuario_ed);
+                        if (!empty($rechazadas)) {
+                            $message = 'No se pudieron subir: ' . implode(', ', $rechazadas)
+                                     . '. Formatos permitidos: JPG, PNG, WEBP o PDF de hasta 10 MB.';
+                        }
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            $this->log->insertar($e->getMessage(), get_class($this) . '|' . __FUNCTION__);
+            $message = $e->getMessage();
+        }
+        echo json_encode(array("result" => array("code" => $result, "message" => $message)));
+    }
+
+    /**
+     * Habilita / deshabilita la venta de la garantía de un préstamo.
+     * Solo es una autorización: la venta además exige que el cliente no esté al día.
+     * Códigos: 1 ok | 2 error | 3 sin garantía | 4 préstamo cancelado/anulado | 5 ya vendida
+     */
+    public function habilitar_venta_garantia()
+    {
+        $result = 2;
+        $message = 'OK';
+        try {
+            $id_prestamo = (int)($_POST['id_prestamos'] ?? 0);
+            $habilitar = ($_POST['habilitar'] ?? '0') === '1' ? 1 : 0;
+            $p = $id_prestamo > 0 ? $this->prestamos->listar_x_id($id_prestamo) : null;
+
+            if (!$p) {
+                $result = 2;
+            } elseif (intval($p->prestamo_garantia_vendida) === 1) {
+                $result = 5;
+            } elseif ($habilitar && trim((string)$p->prestamo_garantia) === '') {
+                $result = 3;
+            } elseif ($habilitar && (in_array(intval($p->prestamo_estado), [2, 4, 5])
+                                      || floatval($p->prestamo_saldo_pagar) <= 0)) {
+                $result = 4;
+            } else {
+                $result = $this->builder->update('prestamos', array(
+                    'prestamo_garantia_venta_habilitada' => $habilitar
+                ), array(
+                    'id_prestamos' => $id_prestamo
+                ));
+            }
+        } catch (Exception $e) {
+            $this->log->insertar($e->getMessage(), get_class($this) . '|' . __FUNCTION__);
+            $message = $e->getMessage();
+        }
+        echo json_encode(array("result" => array("code" => $result, "message" => $message)));
+    }
 
     public function transferir_prestamo()
 	{
@@ -767,7 +958,7 @@ class PrestamosController
             $pdf->Cell(180,6,'',0,1,'C',0);
             $pdf->SetFont('Arial','',10);
 
-            $pdf->MultiCell(180,6,'Conste con el presente documento el contrato de reconocimiento de deuda, que celebran de una parte de la empresa Inversiones y Multiservicios GUZZ E.I.R.L, identificado con RUC N° 20600864255, domiciliado en la calle. José Olaya #324 - Túpac Amaru - IQUITOS-MAYNAS-LORETO, con su representante legal Karlo Abel Guzmán Arbildo con el DNI, 46119903. A quién en adelante se le llamará ACREEEDOR.',0,'J',0);
+            $pdf->MultiCell(180,6,'Conste con el presente documento el contrato de reconocimiento de deuda, que celebran de una parte de la empresa Inversiones y Multiservicios GUZZ, domiciliado en la calle. José Olaya #324 - Túpac Amaru - IQUITOS-MAYNAS-LORETO, con su representante legal Karlo Abel Guzmán Arbildo con el DNI, 46119903. A quién en adelante se le llamará ACREEEDOR.',0,'J',0);
             $pdf->Ln();
 
             $nombre_completo = $data_cliente->cliente_nombre .' '.$data_cliente->cliente_apellido_paterno.' '.$data_cliente->cliente_apellido_materno;
@@ -781,11 +972,27 @@ class PrestamosController
 
             $pdf->MultiCell(180,6,'1. Primero: Por el Presente contrato el deudor reconoce y expresa adeudar al acreedor el monto de '.$data_prestamo->prestamo_monto.' soles por concepto de adquisición de préstamo en la fecha '.$data_prestamo->prestamo_fecha.' a pagar en '.$data_prestamo->prestamo_num_cuotas.' cuota(s).',0,'J',0);
             $pdf->Ln();
-            $pdf->MultiCell(180,6,'2. Segundo: El (la) SR (SRA) es deudor de la empresa Inversiones y Multiservicios GUZZ E.I.R.L, de la cantidad reconocida como consecuencias de la adquisición de préstamo.',0,'J',0);
+            $pdf->MultiCell(180,6,'2. Segundo: El (la) SR (SRA) es deudor de la empresa Inversiones y Multiservicios GUZZ, de la cantidad reconocida como consecuencias de la adquisición de préstamo.',0,'J',0);
             $pdf->Ln();
             $pdf->MultiCell(180,6,'3. Tercero: El presente reconocimiento de deuda se realiza al amparo del artículo 1205 del Código Civil y además normas pertinentes. En fe de lo anteriormente expuesto, dicho documento se ha presentado y legalizado ante un notario.',0,'J',0);
             $pdf->Ln();
             $pdf->MultiCell(180,6,'4. Cuarto: en caso de que el deudor incumpla con la cancelación de la prestación, la empresa acreedora podrá disponer de su derecho de exigir el pago mediante la ley que contempla el código civil.',0,'J',0);
+            $pdf->Ln();
+
+            // Garante y garantía del préstamo
+            $hay_garante = !empty($data_prestamo->prestamo_garante) && !empty($data_prestamo->garante_nombre);
+            $nombre_garante = $hay_garante
+                ? trim($data_prestamo->garante_nombre . ' ' . $data_prestamo->garante_paterno . ' ' . $data_prestamo->garante_materno)
+                : '';
+            $texto_garantia_pdf = trim((string)$data_prestamo->prestamo_garantia);
+
+            $pdf->SetFont('Arial','B',10);
+            $pdf->Cell(180,6,'Garante y Garantía',0,1,'L',0);
+            $pdf->SetFont('Arial','',10);
+            $pdf->MultiCell(180,6,'Garante: ' . ($hay_garante
+                ? $nombre_garante . (!empty($data_prestamo->garante_dni) ? ', identificado con DNI N° ' . $data_prestamo->garante_dni : '')
+                : 'Sin garante'),0,'J',0);
+            $pdf->MultiCell(180,6,'Garantía: ' . ($texto_garantia_pdf !== '' ? $texto_garantia_pdf : 'Sin garantía'),0,'J',0);
             $pdf->Ln();
 
             $pdf->Cell(180,6,$texto_emision,0,1,'R',0);
@@ -795,6 +1002,14 @@ class PrestamosController
             $pdf->Cell(80,6,'................................',0,1,'R',0);
             $pdf->Cell(80,6,'       El Acreedor',0,0,'L',0);
             $pdf->Cell(70,6,'  El Deudor',0,1,'R',0);
+            if ($hay_garante) {
+                $pdf->Ln(); $pdf->Ln();
+                $pdf->Cell(180,6,'................................',0,1,'C',0);
+                $pdf->Cell(180,6,'El Garante: ' . $nombre_garante,0,1,'C',0);
+                if (!empty($data_prestamo->garante_dni)) {
+                    $pdf->Cell(180,6,'DNI: ' . $data_prestamo->garante_dni,0,1,'C',0);
+                }
+            }
             $pdf->Ln(); $pdf->Ln();
 
             // --- PÁGINA 2: GARANTÍA ---
@@ -805,7 +1020,7 @@ class PrestamosController
                 $pdf->Cell(180,6,'CONTRATO PRIVADO DE MUTUO ACUERDO CON GARANTÍA',0,1,'C',0);
                 $pdf->Cell(180,6,'',0,1,'C',0);
                 $pdf->SetFont('Arial','',10);
-                $pdf->MultiCell(180,6,'Conste con el presente documento, el contrato privado mutuo con garantía que celebran por una parte '.$nombre_completo.' Identificado con el DNI. N° '.$data_cliente->cliente_dni . ' domiciliado legal en '.$data_cliente->cliente_direccion.' a quien en adelante y para estos efectos se le llamara EL MUTUARIO y por la otra y solo por el presente caso a la EMPRESA INVERSIONES Y MULTISERVICIOS GUZZ E.I.R.L CON EL RUC N°: 20600864255 DOMICILIADO EN LA CALLE: JOSE OLAYA # 324-TUPAC AMARU - IQUITOS. Con el representante legal Karlo Abel Guzmán Arbildo, identificado con el DNI N° 46119903, quien se constituye como garante solidario del MUTUATARIO de acuerdo a las clausulas y términos siguientes:',0,'J',0);
+                $pdf->MultiCell(180,6,'Conste con el presente documento, el contrato privado mutuo con garantía que celebran por una parte '.$nombre_completo.' Identificado con el DNI. N° '.$data_cliente->cliente_dni . ' domiciliado legal en '.$data_cliente->cliente_direccion.' a quien en adelante y para estos efectos se le llamara EL MUTUARIO y por la otra y solo por el presente caso a la EMPRESA INVERSIONES Y MULTISERVICIOS GUZZ DOMICILIADO EN LA CALLE: JOSE OLAYA # 324-TUPAC AMARU - IQUITOS. Con el representante legal Karlo Abel Guzmán Arbildo, identificado con el DNI N° 46119903, quien se constituye como garante solidario del MUTUATARIO de acuerdo a las clausulas y términos siguientes:',0,'J',0);
                 $pdf->MultiCell(180,6,'1. Primero: EL MUTUATARIO declara acudir al mutuante en forma voluntaria, libre y espontánea, sin coacción, o intimidación alguna para el otorgamiento de un préstamo dinerario de '.$data_prestamo->prestamo_monto.' soles',0,'J',0);
                 $pdf->MultiCell(180,6,'2. Segundo. EL MUTUATARIO se obliga y compromete a respetar el presente contrato privado con todas sus obligaciones.',0,'J',0);
                 $pdf->MultiCell(180,6,'3. Tercero. EL MUTUATARIO como garantía de la reposición dineraria entrega AL MUTUANTE el bien mueble siguiente:',0,'J',0);
@@ -820,8 +1035,15 @@ class PrestamosController
                 if ($columna == 1) {
                     $pdf->Ln();
                 }
+                $valores_garantia = array();
                 if (isset($detalle_garantia['Valor Real'])) {
-                    $pdf->Cell(180,5,'- Valor Real: '.$detalle_garantia['Valor Real'].'        Valor Asignado como Garantía: '.$detalle_garantia['Valor Asignado'],0,1,'L',0);
+                    $valores_garantia[] = '- Valor Real: '.$detalle_garantia['Valor Real'];
+                }
+                if (isset($detalle_garantia['Valor Asignado'])) {
+                    $valores_garantia[] = (empty($valores_garantia) ? '- ' : '').'Valor Asignado como Garantía: '.$detalle_garantia['Valor Asignado'];
+                }
+                if (!empty($valores_garantia)) {
+                    $pdf->Cell(180,5,implode('        ', $valores_garantia),0,1,'L',0);
                 }
                 foreach (array('Descripción', 'Garantía') as $etiqueta) {
                     if (isset($detalle_garantia[$etiqueta])) {
@@ -829,7 +1051,7 @@ class PrestamosController
                     }
                 }
                 $pdf->Ln(2);
-                $pdf->MultiCell(180,6,'El o los mismos que deberán ser recuperados una vez cancelada la totalidad del préstamo; vale decir, el MUTUATARIO recuperará sus bienes previo pago del capital más los intereses acordados que debe pagar al "mutuante". En caso de incumplimiento del pago total al finalizar el cronograma acordado, la garantía será retenida en forma definitiva para cubrir el monto adeudado.',0,'J',0);                $pdf->MultiCell(180,6,'4. Cuarto: Habiéndose vencido la garantía y superado el plazo legal acordado, será entregado y transferido en propiedad definitiva a favor de la empresa de la Inversiones y Multiservicios GUZZ E.I.R.L, Identificado con el N° RUC: 20600864255, dirección: calle. José Olaya #324 - Túpac Amaru, con el representante legal de nombre Karlo Abel Guzmán Arbirdo y con DNI 46119903, quien a partir de la fecha será, su real y legitimo poseedor y propietario, sin mediar cualquier comunicación antigua.',0,'J',0);
+                $pdf->MultiCell(180,6,'El o los mismos que deberán ser recuperados una vez cancelada la totalidad del préstamo; vale decir, el MUTUATARIO recuperará sus bienes previo pago del capital más los intereses acordados que debe pagar al "mutuante". En caso de incumplimiento del pago total al finalizar el cronograma acordado, la garantía será retenida en forma definitiva para cubrir el monto adeudado.',0,'J',0);                $pdf->MultiCell(180,6,'4. Cuarto: Habiéndose vencido la garantía y superado el plazo legal acordado, será entregado y transferido en propiedad definitiva a favor de la empresa de la Inversiones y Multiservicios GUZZ, dirección: calle. José Olaya #324 - Túpac Amaru, con el representante legal de nombre Karlo Abel Guzmán Arbirdo y con DNI 46119903, quien a partir de la fecha será, su real y legitimo poseedor y propietario, sin mediar cualquier comunicación antigua.',0,'J',0);
                 $pdf->MultiCell(180,6,'5. Quinto: "EL MUTUARIO" y el "MUTUANTE" en común acuerdo valorizan la garantía según factura y tiempo de uso del bien, en la suma de '.(!empty($data_prestamo->prestamo_garantia_valor_asignado) ? 'S/ '.number_format($data_prestamo->prestamo_garantia_valor_asignado, 2) : '..............').' no pudiendo ser el préstamo superior a lo valorizado de la garantía por depreciación.',0,'J',0);
                 $pdf->MultiCell(180,6,'6. Sexto: "EL MUTUANTE" para estos efectos hace entrega en el acto "al mutuario" la suma de S/ '.number_format($data_prestamo->prestamo_monto, 2).' en dinero en efectivo que "EL MUTUARIO" se compromete a devolver respetando la cláusula tercera del presente contrato.',0,'J',0);
                 $pdf->MultiCell(180,6,'7. Séptimo: EL MUTUARIO Y EL MUTUATARIO declaran conocer y aceptar los términos y condiciones de las cláusulas del presente contrato privado, suscribiéndose en la ciudad de Iquitos a los '.$dia_fecha.' días de '.$mes.' del '.$anho_fecha,0,'J',0);
@@ -838,6 +1060,10 @@ class PrestamosController
                 $pdf->Cell(80,6,'................................',0,1,'R',0);
                 $pdf->Cell(80,6,'MUTUARIO',0,0,'L',0);
                 $pdf->Cell(80,6,'         GARANTE SOLIDARIO',0,1,'R',0);
+                if ($hay_garante) {
+                    $pdf->Cell(80,6,'',0,0,'L',0);
+                    $pdf->Cell(80,6,$nombre_garante . (!empty($data_prestamo->garante_dni) ? ' - DNI ' . $data_prestamo->garante_dni : ''),0,1,'R',0);
+                }
             }
 
             // --- PÁGINA 3: CRONOGRAMA ---
@@ -852,6 +1078,7 @@ class PrestamosController
             $pdf->Ln();
 
             $inicioY = $pdf->GetY();
+            $pagina_tabla = $pdf->PageNo();
 
             // COLUMNA IZQUIERDA: TABLA
             $pdf->SetXY(10, $inicioY);
@@ -879,58 +1106,86 @@ class PrestamosController
             $pdf->Cell(45,6,'Total General',1,0,'L',1);
             $pdf->Cell(25,6,'S/. '. number_format($monto_total_cronograma, 2),1,1,'R',1);
 
-            // COLUMNA DERECHA: DATOS DEL CLIENTE
-            $posX = 110;
-            $pdf->SetXY($posX, $inicioY);
-            $pdf->SetFont('Arial','B',10);
-            $pdf->MultiCell(80,6,'DATOS DEL CLIENTE',0,'J',0);
-            $pdf->SetFont('Arial','',10);
-
-            // Validamos si hay garante, si no, ponemos el guion
-            $texto_garante = '-';
-            if (!empty($data_prestamo->prestamo_garante) && !empty($data_prestamo->garante_nombre)) {
-                $texto_garante = $data_prestamo->garante_nombre . ' ' . $data_prestamo->garante_paterno . ' ' . $data_prestamo->garante_materno;
+            // ── BLOQUES DE DATOS EN DOS COLUMNAS SIN ESPACIOS EN BLANCO ──
+            // Cada bloque se coloca en la columna que va más corta: con cronogramas cortos
+            // (mensual/semanal) la garantía y el garante pasan debajo de la tabla; con
+            // cronogramas largos (diario) todo queda en la columna derecha.
+            $ancho_col = 88;
+            if ($pdf->PageNo() > $pagina_tabla) {
+                // La tabla ocupó más de una hoja: la columna derecha empieza arriba de la hoja actual
+                $columnas = array('izq' => array('x' => 10, 'y' => $pdf->GetY() + 4), 'der' => array('x' => 110, 'y' => 10));
+            } else {
+                $columnas = array('izq' => array('x' => 10, 'y' => $pdf->GetY() + 4), 'der' => array('x' => 110, 'y' => $inicioY));
             }
 
+            // Escribe un texto respetando la columna (MultiCell vuelve al margen izquierdo en cada línea)
+            $linea = function ($x, $texto, $alto = 5, $alinear = 'L', $negrita = false) use ($pdf, $ancho_col) {
+                $pdf->SetFont('Arial', $negrita ? 'B' : '', 10);
+                $pdf->SetX($x);
+                $pdf->MultiCell($ancho_col, $alto, $texto, 0, $alinear);
+                $pdf->SetFont('Arial', '', 10);
+            };
+            $colocar = function ($dibujar) use (&$columnas, $pdf) {
+                $k = ($columnas['izq']['y'] <= $columnas['der']['y']) ? 'izq' : 'der';
+                $pdf->SetXY($columnas[$k]['x'], $columnas[$k]['y']);
+                $dibujar($columnas[$k]['x']);
+                $columnas[$k]['y'] = $pdf->GetY() + 4;
+            };
 
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'DNI: '.$data_cliente->cliente_dni,0,'L');
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Garante: ' . $texto_garante,0,'L'); // <-- NUEVO DATO AÑADIDO
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Monto Prestado: S/. ' . number_format($data_prestamo->prestamo_monto, 2),0,'L');
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Interés Aplicado: '.$data_prestamo->prestamo_interes.'%',0,'L');
-
-            // IMPRESIÓN DE LAS 4 FECHAS (Modificado según lo que pediste)
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Fecha de Emisión: ' . $fecha_emision,0,'L');
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Inicio de Préstamo: ' . $fecha_inicio,0,'L');
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Primer Pago: ' . $fecha_primer_pago,0,'L');
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Fecha de Vencimiento del Préstamo: ' . $fecha_ultimo_pago,0,'L');
+            // DATOS DEL CLIENTE
+            $colocar(function ($x) use ($linea, $data_cliente, $data_prestamo, $fecha_emision, $fecha_inicio, $fecha_primer_pago, $fecha_ultimo_pago) {
+                $linea($x, 'DATOS DEL CLIENTE', 6, 'L', true);
+                $linea($x, 'DNI: ' . $data_cliente->cliente_dni);
+                $linea($x, 'Monto Prestado: S/. ' . number_format($data_prestamo->prestamo_monto, 2));
+                $linea($x, 'Interés Aplicado: ' . $data_prestamo->prestamo_interes . '%');
+                $linea($x, 'Fecha de Emisión: ' . $fecha_emision);
+                $linea($x, 'Inicio de Préstamo: ' . $fecha_inicio);
+                $linea($x, 'Primer Pago: ' . $fecha_primer_pago);
+                $linea($x, 'Fecha de Vencimiento del Préstamo: ' . $fecha_ultimo_pago);
+            });
 
             // DATOS DE LA GARANTÍA
-            if (!empty($detalle_garantia)) {
-                $pdf->Ln(3);
-                $pdf->SetX($posX);
-                $pdf->SetFont('Arial','B',10);
-                $pdf->MultiCell(80,6,'DATOS DE LA GARANTÍA',0,'J',0);
-                $pdf->SetFont('Arial','',10);
-                foreach ($detalle_garantia as $etiqueta => $valor) {
-                    $pdf->SetX($posX); $pdf->MultiCell(80,5,$etiqueta.': '.$valor,0,'L');
+            $colocar(function ($x) use ($linea, $detalle_garantia) {
+                $linea($x, 'DATOS DE LA GARANTÍA', 6, 'L', true);
+                if (!empty($detalle_garantia)) {
+                    foreach ($detalle_garantia as $etiqueta => $valor) {
+                        $linea($x, $etiqueta . ': ' . $valor);
+                    }
+                } else {
+                    $linea($x, 'Sin garantía');
                 }
-            }
+            });
 
-            // CLÁUSULAS DERECHAS
-            $pdf->Ln();
-            $pdf->SetX($posX); $pdf->MultiCell(80,5,'Cláusulas:',0,'L');
-            $pdf->SetX($posX); $pdf->MultiCell(80,4,'1. El cliente se compromete a pagar las cuotas segun el cronograma y plazo establecido.',0,'J');
-            $pdf->SetX($posX); $pdf->MultiCell(80,4,'2. Si al final del periodo de pago...',0,'J');
-            $pdf->SetX($posX); $pdf->MultiCell(80,4,'3. Si el cliente quiere cancelar...',0,'J');
-            $pdf->SetX($posX); $pdf->MultiCell(80,4,'4. Info llamar al 969553545.',0,'J');
+            // DATOS DEL GARANTE
+            $colocar(function ($x) use ($linea, $hay_garante, $nombre_garante, $data_prestamo) {
+                $linea($x, 'DATOS DEL GARANTE', 6, 'L', true);
+                if ($hay_garante) {
+                    $linea($x, 'Nombre completo: ' . $nombre_garante);
+                    $linea($x, 'N° de documento: ' . (!empty($data_prestamo->garante_dni) ? $data_prestamo->garante_dni : '-'));
+                } else {
+                    $linea($x, 'Sin garante');
+                }
+            });
 
-            // FIRMAS DERECHAS
-            $pdf->Ln(); $pdf->Ln();
-            $pdf->SetX($posX); $pdf->Cell(80,6,'..............................................',0,1,'L');
-            $pdf->SetX($posX); $pdf->Cell(80,6,$nombre_completo,0,1,'L');
-            $pdf->SetX($posX); $pdf->Cell(80,6,"DNI: " .$data_cliente->cliente_dni,0,1,'L');
+            // CLÁUSULAS
+            $colocar(function ($x) use ($linea) {
+                $linea($x, 'Cláusulas:', 5, 'L', true);
+                $linea($x, '1. El cliente se compromete a pagar las cuotas segun el cronograma y plazo establecido.', 4, 'J');
+                $linea($x, '2. Si al final del periodo de pago...', 4, 'J');
+                $linea($x, '3. Si el cliente quiere cancelar...', 4, 'J');
+                $linea($x, '4. Info llamar al 969553545.', 4, 'J');
+            });
 
-            $pdf->Ln();
+            // FIRMA DEL CLIENTE
+            $colocar(function ($x) use ($linea, $pdf, $nombre_completo, $data_cliente) {
+                $pdf->Ln(8);
+                $linea($x, '..............................................', 6);
+                $linea($x, $nombre_completo, 6);
+                $linea($x, 'DNI: ' . $data_cliente->cliente_dni, 6);
+            });
+
+            // Fecha de emisión debajo de la columna más larga
+            $pdf->SetXY(10, max($columnas['izq']['y'], $columnas['der']['y']));
             // Imprime la misma fecha y hora del sistema en la tercera página
             $pdf->Cell(180,6,$texto_emision,0,1,'R');
 
@@ -943,6 +1198,49 @@ class PrestamosController
     }
 
 
+    // Abre un adjunto (foto de garantía o comprobante de pago). Requiere sesión y permiso.
+    public function ver_adjunto(){
+        try{
+            $this->adjuntos->servir($_GET['id'] ?? 0);
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            http_response_code(500);
+            echo 'No se pudo abrir el archivo';
+        }
+    }
+
+    // Lista las fotos de la garantía de un préstamo (modal "Editar garantía")
+    public function fotos_garantia(){
+        $fotos = array();
+        try{
+            foreach ($this->adjuntos->listar('garantia', (int)($_POST['id_prestamos'] ?? 0)) as $f) {
+                $fotos[] = array(
+                    'id'     => (int)$f->id_adjunto,
+                    'nombre' => $f->adjunto_nombre,
+                    'imagen' => strpos($f->adjunto_mime, 'image/') === 0,
+                    'url'    => _SERVER_ . 'Prestamos/ver_adjunto/' . (int)$f->id_adjunto,
+                );
+            }
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+        }
+        echo json_encode(array('result' => array('code' => 1, 'fotos' => $fotos)));
+    }
+
+    // Quita una foto de garantía (borrado lógico)
+    public function eliminar_foto_garantia(){
+        $result = 2;
+        try{
+            $adj = $this->adjuntos->obtener((int)($_POST['id_adjunto'] ?? 0));
+            if ($adj && $adj->adjunto_tipo === 'garantia') {
+                $result = $this->adjuntos->eliminar($adj->id_adjunto);
+            }
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+        }
+        echo json_encode(array('result' => array('code' => $result)));
+    }
+
     public function reporte_prestamos_antiguos(){
 		try{
 			$pdf = new Fpdf();
@@ -950,10 +1248,10 @@ class PrestamosController
 			$pdf->AddPage();
 			$pdf->Image(_SERVER_._MEDIAIMG_.'MG1.png', 5, 5, 18);
 			$pdf->SetFont('Arial', 'B', 12);
-			$pdf->Cell(180, 6, 'Inversiones y Multiservicios GUZZ E.I.R.L', 0, 1, 'C');
+			$pdf->Cell(180, 6, 'Inversiones y Multiservicios GUZZ', 0, 1, 'C');
 			$pdf->SetFont('Arial', '', 12);
 			$pdf->Ln(8);
-			$pdf->Cell(180, 6, 'Préstamos Antiguos', 0, 1, 'C');
+			$pdf->Cell(180, 6, 'Préstamos en Recuperación (cartera morosa)', 0, 1, 'C');
 			$pdf->Ln(4);
 			$pdf->Cell(0, 6, 'Momento del Reporte: ' . date('Y-m-d H:i:s'), 0, 1, 'L');
 
@@ -1046,6 +1344,7 @@ class PrestamosController
 				$pdf->Cell(40, 6, 'S/ ' . number_format($p->prestamo_monto, 2), 1, 0, 'R', 0);
 				$pdf->Cell(40, 6, 'S/ ' . number_format($valor_resta_por_pagar, 2), 1, 1, 'R', 0);
 			}
+			PdfFirma::bloque($pdf, 180, 'Responsable del reporte de recuperaciones');
 			$pdf->Output();
 		}catch (Exception $e){
 			$this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);

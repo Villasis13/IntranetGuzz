@@ -45,6 +45,8 @@ class ClientesController
             $this->cobros->aplicar_intereses_vencidos();
             $clientes = $this->clientes->todos_clientes();
             $clientes_atraso = $this->clientes->clientes_con_atraso();
+            // Sin préstamos ni pagos en los últimos 6 meses: se marcan en rojo
+            $clientes_inactivos = $this->clientes->clientes_sin_actividad();
             require _VIEW_PATH_ . 'header.php';
             require _VIEW_PATH_ . 'navbar.php';
             require _VIEW_PATH_ . 'clientes/inicio.php';
@@ -201,6 +203,7 @@ class ClientesController
                             "cliente_referencia" => $primera_ref ?: null,
                             "cliente_celular" => $_POST['cliente_celular'],
                             "cliente_celular2" => $_POST['cliente_celular2'] ?: null,
+                            "cliente_celular3" => ($_POST['cliente_celular3'] ?? '') ?: null,
                             "cliente_correo" => $_POST['cliente_correo'] ?? null,
                             "cliente_nro_tarjeta" => $_POST['cliente_nro_tarjeta'] ?? null,
                             "cliente_lugar_trabajo" => $_POST['cliente_lugar_trabajo'] ?? null,
@@ -233,6 +236,7 @@ class ClientesController
 							"cliente_telefono" => $datos_x_id->cliente_telefono,
 							"cliente_celular" => $datos_x_id->cliente_celular,
 							"cliente_celular2" => $datos_x_id->cliente_celular2 ?? null,
+							"cliente_celular3" => $datos_x_id->cliente_celular3 ?? null,
 							"cliente_correo" => $datos_x_id->cliente_correo,
 							"cliente_nro_tarjeta" => $datos_x_id->cliente_nro_tarjeta,
 							"cliente_motivo_ad" => $datos_x_id->cliente_motivo_ad,
@@ -252,6 +256,7 @@ class ClientesController
 							"cliente_referencia" => $primera_ref ?: null,
 							"cliente_celular" => $_POST['cliente_celular'],
 							"cliente_celular2" => $_POST['cliente_celular2'] ?: null,
+							"cliente_celular3" => ($_POST['cliente_celular3'] ?? '') ?: null,
 							"cliente_correo" => $_POST['cliente_correo'] ?? null,
 							"cliente_nro_tarjeta" => $_POST['cliente_nro_tarjeta'] ?? null,
 							"cliente_lugar_trabajo" => $_POST['cliente_lugar_trabajo'] ?? null,

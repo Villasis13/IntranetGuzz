@@ -38,6 +38,18 @@
             <div class="card shadow mb-4">
                 <div class="card-body">
                     <h5 class="mb-3 font-weight-bold text-primary">Historial ingresos de hoy (<?=$fecha?>)</h5>
+                    <?php
+                    // Total por método de pago: cada uno por separado (Yape y Plin no se mezclan)
+                    $resumen_metodos = DesgloseMetodos::calcular($pagos_hoy, 'pago_monto');
+                    ?>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <?php foreach ($resumen_metodos['metodos'] as $nombre_m => $monto_m): ?>
+                            <div class="border rounded px-3 py-2 bg-white">
+                                <?= DesgloseMetodos::badge($nombre_m) ?>
+                                <span class="fw-bold ms-1">S/ <?= number_format($monto_m, 2) ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle small" width="100%">
                             <thead class="table-light text-center">
@@ -47,6 +59,7 @@
                                     <th>Fecha Cuota</th>
                                     <th>Fecha Registro</th>
                                     <th>Usuario</th>
+                                    <th>Método</th>
                                     <th>Cuenta receptora</th>
                                     <th>Cuota Original</th>
                                     <th>Descuento</th>
@@ -70,6 +83,7 @@
                                     <td><?= !empty($cg->pago_diario_fecha) ? date('d/m/Y', strtotime($cg->pago_diario_fecha)) : '—' ?></td>
                                     <td><?= date('d/m/Y H:i', strtotime($cg->pago_fecha)) ?></td>
                                     <td><?= htmlspecialchars($cg->usuario_nickname ?? ($cg->pago_recepcion ?? '—')) ?></td>
+                                    <td><?= DesgloseMetodos::badge($cg->metodo_pago_nombre ?? '') ?></td>
                                     <td>
                                         <?php if (!empty($cg->pago_cuenta_receptora)): ?>
                                             <span class="badge bg-warning text-dark">
@@ -93,6 +107,12 @@
                                         ?>
                                     </td>
                                     <td>
+                                        <?php foreach ($this->adjuntos->listar_comprobantes_pago($cg->id_pago) as $i_comp => $comp): ?>
+                                            <a href="<?= _SERVER_ ?>Prestamos/ver_adjunto/<?= (int)$comp->id_adjunto ?>" target="_blank"
+                                               class="btn btn-xs btn-warning me-1" title="Ver captura / comprobante del pago">
+                                                <i class="fa fa-paperclip"></i><?= $i_comp > 0 ? ' ' . ($i_comp + 1) : '' ?>
+                                            </a>
+                                        <?php endforeach; ?>
                                         <button class="btn btn-xs btn-info btne me-1"
                                                 data-bs-toggle="collapse"
                                                 data-bs-target="#detalle-<?= $cg->id_pago ?>"
@@ -110,7 +130,7 @@
                                 </tr>
 
                                 <tr class="collapse" id="detalle-<?= $cg->id_pago ?>">
-                                    <td colspan="12" class="p-0">
+                                    <td colspan="13" class="p-0">
                                         <div class="px-4 py-3 bg-light border-top border-bottom">
                                             <div class="row g-3">
                                                 <div class="col-md-6">

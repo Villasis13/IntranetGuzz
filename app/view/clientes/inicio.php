@@ -64,16 +64,26 @@
                                                inputmode="numeric" maxlength="15"
                                                oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
                                         <button type="button" class="btn btn-outline-secondary" id="btn_add_celular2"
-                                                onclick="toggle_celular2()" title="Agregar segundo celular">
+                                                onclick="toggle_celular2()" title="Agregar 2° y 3° celular">
                                             <i class="fa fa-plus"></i>
                                         </button>
                                     </div>
                                 </div>
                                 <div class="col-md-12" id="div_celular2" style="display:none;">
-                                    <label class="form-label">Celular 2</label>
-                                    <input type="text" class="form-control" id="cliente_celular2" name="cliente_celular2"
-                                           inputmode="numeric" maxlength="15" placeholder="Segundo número de contacto"
-                                           oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Celular 2</label>
+                                            <input type="text" class="form-control" id="cliente_celular2" name="cliente_celular2"
+                                                   inputmode="numeric" maxlength="15" placeholder="Segundo número de contacto"
+                                                   oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Celular 3</label>
+                                            <input type="text" class="form-control" id="cliente_celular3" name="cliente_celular3"
+                                                   inputmode="numeric" maxlength="15" placeholder="Tercer número de contacto"
+                                                   oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -192,6 +202,13 @@
                 </div>
 
                 <div class="card-body">
+                    <?php if (!empty($clientes_inactivos)): ?>
+                        <div class="alert alert-danger fw-bold mb-3">
+                            <i class="fa fa-exclamation-circle me-1"></i>
+                            <?= count($clientes_inactivos) ?> cliente(s) sin actividad en los últimos <?= Clientes::MESES_INACTIVIDAD ?> meses
+                            (sin préstamos ni pagos). Aparecen marcados en rojo; escriba <em>sin actividad</em> en el buscador para verlos.
+                        </div>
+                    <?php endif; ?>
                     <div class="table-responsive">
                         <table class="table table-hover table-bordered" id="dataTable">
                             <thead class="thead-light">
@@ -215,9 +232,11 @@
                             foreach ($clientes as $c){
                                 $es_moroso = intval($c->cliente_estado) !== 1;
                                 $atraso = $clientes_atraso[$c->id_cliente] ?? null;
+                                $inactivo = array_key_exists($c->id_cliente, $clientes_inactivos ?? []);
+                                $ultima_actividad = $inactivo ? $clientes_inactivos[$c->id_cliente] : null;
                                 ?>
-                                <tr class="text-center<?= $es_moroso ? ' fila-morosa' : ($atraso ? ' fila-atraso' : '') ?>"
-                                    <?= $es_moroso ? 'title="Cliente marcado como moroso"' : ($atraso ? 'title="Cliente con pagos atrasados"' : '') ?>>
+                                <tr class="text-center<?= $es_moroso ? ' fila-morosa' : ($atraso ? ' fila-atraso' : '') ?><?= $inactivo ? ' fila-inactiva' : '' ?>"
+                                    <?= $es_moroso ? 'title="Cliente marcado como moroso"' : ($atraso ? 'title="Cliente con pagos atrasados"' : ($inactivo ? 'title="Sin actividad en los últimos 6 meses"' : '')) ?>>
                                     <td class="align-middle"><?=$contador_cliente?></td>
                                     <td class="align-middle text-left">
                                         <div class="fw-bold"><?=$c->cliente_nombre?></div>
@@ -232,6 +251,9 @@
                                         <div><?=$c->cliente_celular?></div>
                                         <?php if(!empty($c->cliente_celular2)): ?>
                                             <div class="text-muted"><small><?=$c->cliente_celular2?></small></div>
+                                        <?php endif; ?>
+                                        <?php if(!empty($c->cliente_celular3)): ?>
+                                            <div class="text-muted"><small><?=$c->cliente_celular3?></small></div>
                                         <?php endif; ?>
                                         <small class="text-info"><?=$c->cliente_correo ?: ''?></small>
                                     </td>
@@ -251,6 +273,16 @@
                                         }else{
                                             echo '<span class="badge bg-danger">Moroso</span>';
                                         }
+                                        if ($inactivo) { ?>
+                                            <div class="mt-1">
+                                                <span class="badge badge-inactivo">
+                                                    <i class="fa fa-exclamation-triangle"></i> Sin actividad
+                                                </span>
+                                                <div><small class="fw-bold" style="color:#b02a37;">
+                                                    <?= $ultima_actividad ? 'Última: ' . date('d/m/Y', strtotime($ultima_actividad)) : 'Nunca tuvo movimientos' ?>
+                                                </small></div>
+                                            </div>
+                                        <?php }
                                         if ($atraso) {
                                             $dias_atraso = $atraso->cuota_mas_antigua
                                                 ? $hoy_atraso->diff(new DateTime($atraso->cuota_mas_antigua))->days
@@ -355,6 +387,20 @@
     }
     .table tbody tr.fila-morosa td:first-child {
         border-left: 4px solid #dc3545;
+    }
+    /* Clientes sin actividad (sin préstamos ni pagos) en los últimos 6 meses: rojo intenso */
+    .table tbody tr.fila-inactiva td {
+        background-color: #fde2e4;
+        color: #842029;
+    }
+    .table tbody tr.fila-inactiva td:first-child {
+        border-left: 6px solid #b02a37;
+    }
+    .badge-inactivo {
+        background-color: #b02a37;
+        color: #fff;
+        font-size: 0.75rem;
+        letter-spacing: .3px;
     }
     /* Clientes con pagos atrasados: solo una alerta en ámbar; NO es el estado moroso */
     .table tbody tr.fila-atraso td:first-child {

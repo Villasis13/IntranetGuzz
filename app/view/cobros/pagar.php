@@ -1,3 +1,4 @@
+<?php require_once 'app/models/EtiquetasPrestamo.php'; ?>
 <div class="pagar-page">
 
     <!-- INPUTS GLOBALES -->
@@ -37,6 +38,12 @@
                         <span class="pagar-label">Nombre</span>
                         <span class="pagar-value"><?= $cliente_data->cliente_nombre . ' ' . $cliente_data->cliente_apellido_paterno . ' ' . $cliente_data->cliente_apellido_materno ?></span>
                     </div>
+                    <?php $badges_pg = EtiquetasPrestamo::badges($prestamos_data); if ($badges_pg): ?>
+                        <div class="pagar-data-row">
+                            <span class="pagar-label">Respaldo</span>
+                            <span class="pagar-value"><?= $badges_pg ?></span>
+                        </div>
+                    <?php endif; ?>
                     <div class="pagar-data-row">
                         <span class="pagar-label">DNI</span>
                         <span class="pagar-value"><?= $cliente_data->cliente_dni ?></span>
@@ -203,6 +210,9 @@
                                 Cuota <?= $num_cuota ?>
                                 <?php if ($idx_c === 0): ?><em class="chip-tag">Actual</em><?php endif; ?>
                                 <?php if ($vencida): ?><em class="chip-tag late">Vencida</em><?php endif; ?>
+                                <?php if (isset($abonos_cuotas[$cuota_p->id_pago_diario])): ?>
+                                    <em class="chip-tag" title="Abonado S/ <?= number_format($abonos_cuotas[$cuota_p->id_pago_diario], 2) ?>">Saldo</em>
+                                <?php endif; ?>
                             </span>
                             <span class="chip-fecha"><i class="fa fa-calendar-day me-1"></i><?= date('d/m/Y', strtotime($cuota_p->pago_diario_fecha)) ?></span>
                             <span class="chip-monto">S/ <?= number_format($cuota_p->pago_diario_monto, 2) ?></span>
@@ -324,6 +334,7 @@
                     <i class="fa fa-reply me-1"></i> Dar vuelto al cliente
                 </label>
             </div>
+            <div id="aviso_pago_parcial" class="alert alert-warning py-2 px-3 mb-3 small" style="display:none;"></div>
 
             <!-- Datos del método de pago -->
             <div class="pagar-form-divider">Datos del método de pago</div>
@@ -375,6 +386,12 @@
                     <input type="text" id="nombre_titular" name="nombre_titular"
                            class="form-control" placeholder="Nombre de quien realizó el pago">
                 </div>
+                    <div class="col-12">
+                        <label class="pagar-form-label"><i class="fa fa-paperclip me-1"></i> Captura / comprobante del pago</label>
+                        <input type="file" id="comprobante_pago" class="form-control" multiple
+                               accept="image/jpeg,image/png,image/webp,application/pdf">
+                        <small class="text-muted">Adjunte la captura de Yape / Plin o la constancia de la transferencia.</small>
+                    </div>
             </div>
 
             <!-- Banco y Fecha (Transferencia) -->
@@ -955,5 +972,5 @@
 }
 </style>
 
-<script src="<?php echo _SERVER_ . _JS_;?>domain.js"></script>
-<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>domain.js?v=<?= filemtime(_JS_ . 'domain.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js?v=<?= filemtime(_JS_ . 'prestamos.js') ?>"></script>

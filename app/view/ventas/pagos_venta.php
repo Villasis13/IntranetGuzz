@@ -19,6 +19,8 @@
                                 <th>#</th>
                                 <th>Fecha</th>
                                 <th>Nro. Recibo</th>
+                                <th>Método</th>
+                                <th>Cuenta / Operación</th>
                                 <th>Monto Pagado</th>
                             </tr>
                             </thead>
@@ -32,6 +34,11 @@
                                     <td><?= $a ?></td>
                                     <td><?= $c->venta_pago_fecha ?></td>
                                     <td><?= $c->id_venta_pago ?></td>
+                                    <td><?= DesgloseMetodos::badge($c->metodo_pago_nombre) ?></td>
+                                    <td>
+                                        <?= htmlspecialchars($c->venta_pago_cuenta ?? '') ?: '—' ?>
+                                        <?php if (!empty($c->venta_pago_operacion)): ?><br><small class="text-muted">Op. <?= htmlspecialchars($c->venta_pago_operacion) ?></small><?php endif; ?>
+                                    </td>
                                     <td>S/. <?= $c->venta_pago_monto ?></td>
                                 </tr>
 								<?php

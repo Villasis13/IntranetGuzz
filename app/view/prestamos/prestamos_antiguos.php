@@ -133,5 +133,5 @@ foreach ($prestamos_antiguos as $c) $total_por_cobrar += floatval($c->prestamo_s
 <style>
     .table thead th { background-color: #3487C9; color: white !important; font-weight: 500; }
 </style>
-<script src="<?php echo _SERVER_ . _JS_;?>domain.js"></script>
-<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>domain.js?v=<?= filemtime(_JS_ . 'domain.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js?v=<?= filemtime(_JS_ . 'prestamos.js') ?>"></script>

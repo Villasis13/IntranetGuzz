@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de Cobros</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#9aa3b2;
+    --user:#e8f0fe; --user-b:#2f6fdb;
+    --sys:#efe9fb; --sys-b:#7048c8;
+    --ask:#fff4d6; --ask-b:#d39b00;
+    --stop:#fde8e8; --stop-b:#d33a3a;
+    --ok:#e5f6ec; --ok-b:#1f9d55;
+    --warn:#fff0e0; --warn-b:#e07a10;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:22px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+  section{background:var(--card);border:1px solid #e3e6eb;border-radius:14px;padding:24px 22px;margin:22px 0}
+  .sec-num{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  nav.toc a{background:var(--card);border:1px solid #d9dde3;border-radius:999px;padding:6px 14px;color:var(--ink);text-decoration:none;font-size:14px}
+  nav.toc a:hover{border-color:var(--user-b)}
+
+  .flow{margin-top:18px}
+  .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center}
+  .main{display:flex;justify-content:center}
+  .side{display:flex;align-items:center;gap:10px}
+  .node{position:relative;width:100%;max-width:420px;border:2px solid;border-radius:10px;padding:12px 16px;background:#fff}
+  .node .who{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
+  .node .n{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .node small{display:block;color:var(--muted);margin-top:4px;font-size:13.5px}
+  .node ul{margin:6px 0 0 18px;padding:0;font-size:14.5px}
+  .node.start{background:var(--ok);border-color:var(--ok-b);border-radius:999px;text-align:center;font-weight:600}
+  .node.user{background:var(--user);border-color:var(--user-b)} .node.user .who{color:var(--user-b)}
+  .node.sys{background:var(--sys);border-color:var(--sys-b)} .node.sys .who{color:var(--sys-b)}
+  .node.stop{background:var(--stop);border-color:var(--stop-b);max-width:340px;font-size:14.5px} .node.stop .who{color:var(--stop-b)}
+  .node.warn{background:var(--warn);border-color:var(--warn-b);max-width:340px;font-size:14.5px} .node.warn .who{color:var(--warn-b)}
+  .node.good{background:var(--ok);border-color:var(--ok-b);max-width:340px;font-size:14.5px} .node.good .who{color:var(--ok-b)}
+  .ask{position:relative;width:100%;max-width:420px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;
+       padding:14px 64px;font-weight:600;background:var(--ask-b);
+       clip-path:polygon(14% 0,86% 0,100% 50%,86% 100%,14% 100%,0 50%)}
+  .ask::before{content:"";position:absolute;inset:2px;background:var(--ask);clip-path:inherit;z-index:0}
+  .ask span{position:relative;z-index:1}
+  .ask em{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9a7000;margin-bottom:2px}
+  .ask-wrap{position:relative;width:100%;max-width:420px}
+  .ask-wrap .n{position:absolute;left:-2px;top:-10px;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  .branch{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+  .branch::after{content:"";width:34px;border-top:2px dashed var(--stop-b)}
+  .branch.no{color:var(--stop-b)}
+  .branch.w{color:var(--warn-b)} .branch.w::after{border-color:var(--warn-b)}
+  .branch.g{color:var(--ok-b)} .branch.g::after{border-color:var(--ok-b)}
+  .arrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+  .arrow > div{display:flex;flex-direction:column;align-items:center}
+  .arrow .ln{width:2px;height:26px;background:var(--line)}
+  .arrow .hd{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--line)}
+  .arrow .lbl{font-size:12.5px;font-weight:700;color:var(--ok-b);background:var(--card);padding:0 6px;margin:2px 0}
+  .tip{margin-top:10px;font-size:14px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid #e3e6eb;border-radius:10px;padding:14px;background:#fbfbfc}
+  .card h3{margin:0 0 4px;font-size:16px}
+  .card p{margin:0;font-size:14.5px;color:var(--muted)}
+  .card .big{font-size:22px;font-weight:700;color:var(--ink)}
+  .card.c-ok{border-left:5px solid var(--ok-b)}
+  .card.c-warn{border-left:5px solid var(--warn-b)}
+  .card.c-stop{border-left:5px solid var(--stop-b)}
+  .card.c-user{border-left:5px solid var(--user-b)}
+  .card.c-sys{border-left:5px solid var(--sys-b)}
+  .card.c-gold{border-left:5px solid #C9A227}
+
+  table.ex{border-collapse:collapse;width:100%;max-width:640px;margin-top:10px;font-size:14.5px}
+  table.ex td,table.ex th{border:1px solid #e3e6eb;padding:7px 10px;text-align:left}
+  table.ex th{background:#f2f4f7}
+  table.ex td.r{text-align:right;font-variant-numeric:tabular-nums}
+  table.ex tr.hl td{background:var(--warn)}
+  table.ex tr.ok td{background:var(--ok)}
+  dl.gl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 16px;margin:12px 0 0}
+  dl.gl dt{font-weight:700}
+  dl.gl dd{margin:0;color:var(--muted)}
+  .note{border-left:4px solid var(--user-b);background:var(--user);padding:10px 14px;border-radius:6px;font-size:14.5px;margin-top:14px}
+  .badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700;color:#fff}
+
+  @media (max-width:720px){
+    .step,.arrow{grid-template-columns:1fr}
+    .arrow > div:nth-child(2){display:none}
+    .side{margin:10px 0 0 22px}
+    .ask{padding:14px 48px}
+    dl.gl{grid-template-columns:1fr}
+    dl.gl dd{margin-bottom:8px}
+  }
+  @media print{
+    body{background:#fff} section{break-inside:avoid-page;border-color:#ccc} nav.toc{display:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>¿Cómo se cobra un crédito en el sistema?</h1>
+  <p class="lead">Esta guía explica, paso a paso, qué pasa desde que un cliente llega a pagar hasta que se le entrega su recibo. Siga las flechas de arriba hacia abajo.</p>
+
+  <nav class="toc">
+    <a href="#cobrar">1. Cobrar una cuota</a>
+    <a href="#casos">2. ¿Pagó exacto, menos o más?</a>
+    <a href="#ejemplo">3. Ejemplo con números</a>
+    <a href="#deuda">4. Qué pasa con la deuda</a>
+    <a href="#panel">5. El semáforo de cobros</a>
+    <a href="#palabras">6. Palabras clave</a>
+  </nav>
+
+  <!-- ===================== 1. COBRAR ===================== -->
+  <section id="cobrar">
+    <span class="sec-num">PARTE 1</span>
+    <h2>Cobrar una o varias cuotas</h2>
+    <p class="lead">Las flechas verdes indican que todo está bien y se sigue al siguiente paso. Las flechas de color indican lo que pasa en otros casos.</p>
+
+    <div class="flow">
+
+      <div class="step"><div class="main"><div class="node start">INICIO: un cliente llega a pagar</div></div><div></div></div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>Abre el préstamo del cliente desde uno de estos lugares:
+          <ul>
+            <li>La pantalla de <b>Inicio → Próximos cobros</b> (botón <b>Cobrar</b> o <b>Regularizar</b>).</li>
+            <li>La <b>ficha del cliente</b> → su historial de préstamos → botón <b>Pagar</b>.</li>
+          </ul></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">2</span><span class="who">Sistema (automático)</span>Si el plazo del préstamo ya terminó y el cliente todavía debe, primero <b>suma el interés del nuevo plazo</b> y arma un cronograma nuevo.
+          <small>Esto se explica en el diagrama de Préstamos, parte 4.</small></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">3</span><div class="ask"><span><em>Pregunta</em>¿El préstamo está en recuperación?</span></div></div></div>
+        <div class="side"><span class="branch w">SÍ</span><div class="node warn"><span class="who">Otro camino</span>El sistema lo lleva a la pantalla de <b>Recuperación</b>, donde se cobra con <b>abonos</b> según el acuerdo (ver Préstamos, parte 5).</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">NO</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">4</span><div class="ask"><span><em>Pregunta</em>¿El cliente todavía debe dinero de este préstamo?</span></div></div></div>
+        <div class="side"><span class="branch g">NO</span><div class="node good"><span class="who">Nada que cobrar</span>Aparece <b>“¡Préstamo finalizado!”</b>. Ese préstamo ya está pagado.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">5</span><span class="who">Sistema</span>Muestra la pantalla <b>“Realizar pago”</b> con:
+          <ul>
+            <li>Los datos del préstamo y cuánto debe.</li>
+            <li>Los <b>pagos anteriores</b> del cliente.</li>
+            <li>Las <b>cuotas pendientes</b>, de la más antigua a la más nueva. Las atrasadas se ven en <b>rojo</b>.</li>
+          </ul>
+          <small>La cuota más antigua ya viene marcada.</small></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">6</span><span class="who">Persona que atiende</span>Marca las cuotas que el cliente va a pagar. Puede ser <b>una o varias</b> a la vez.
+          <small>Siempre debe quedar al menos una cuota marcada.</small></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">7</span><div class="ask"><span><em>Pregunta</em>¿Se le hará un descuento al cliente?</span></div></div></div>
+        <div class="side"><span class="branch w">SÍ</span><div class="node warn"><span class="who">Opcional</span>Activa <b>“Aplicar descuento”</b> y escribe el monto. No puede ser mayor que el total de las cuotas marcadas. El total a pagar baja.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">CONTINÚA</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">8</span><span class="who">Persona que atiende</span>Elige el <b>método de pago</b> y escribe el <b>monto recibido</b>:
+          <ul>
+            <li><b>Efectivo:</b> solo el monto.</li>
+            <li><b>Yape / Plin:</b> además el número de operación y el titular.</li>
+            <li><b>Transferencia:</b> además el banco y la fecha de la transferencia.</li>
+          </ul></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">9</span><span class="who">Sistema</span>Compara lo <b>recibido</b> con el <b>total a pagar</b>:
+          <ul>
+            <li><b>Igual:</b> todo normal.</li>
+            <li><b>Menos:</b> muestra un aviso de <b>pago parcial</b> que explica qué cuotas se cubren.</li>
+            <li><b>Más:</b> pregunta si se le da <b>vuelto</b>.</li>
+          </ul>
+          <small>Vea la Parte 2 para el detalle de cada caso.</small></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">10</span><span class="who">Persona que atiende</span>Revisa el <b>Resumen de operación</b> y presiona <b>Confirmar pago</b>.</div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">11</span><div class="ask"><span><em>Pregunta</em>¿La caja del día está abierta?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span>No se guarda el pago. Primero hay que <b>abrir la caja</b>, porque el dinero cobrado entra ahí.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">12</span><div class="ask"><span><em>Pregunta</em>¿Las cuotas marcadas siguen sin pagar?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span>Otra persona ya cobró alguna de esas cuotas. Aparece <b>“Actualice la pantalla”</b> para ver la información al día.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">13</span><span class="who">Sistema (todo de una vez)</span>
+          <ul>
+            <li>Guarda el pago con quién lo cobró, cuándo y cómo.</li>
+            <li>Marca las cuotas como <b>pagadas</b> (o con un abono, si fue pago parcial).</li>
+            <li><b>Suma el dinero a la caja</b>: lo recibido menos el vuelto.</li>
+            <li><b>Resta el pago de la deuda</b> del cliente.</li>
+            <li>Anota todo en el <b>historial del préstamo</b>.</li>
+          </ul></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">14</span><div class="ask"><span><em>Pregunta</em>¿Con este pago la deuda llegó a cero?</span></div></div></div>
+        <div class="side"><span class="branch g">SÍ</span><div class="node good"><span class="who">Préstamo pagado</span>El préstamo pasa a <b>Cancelado</b> y el sistema <b>devuelve la línea de crédito</b> al cliente para que pueda pedir otro préstamo.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">NO</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">15</span><span class="who">Sistema</span>Actualiza la <b>fecha del próximo cobro</b> y ajusta las cuotas que faltan para que sumen exactamente lo que se debe.
+          <small>Si ya no quedan cuotas pero todavía hay deuda, crea una cuota nueva por lo que falta.</small></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">16</span><span class="who">Sistema</span>Muestra <b>“¡Pago guardado!”</b> y abre el <b>recibo de pago</b> con:
+          <ul>
+            <li>Número de recibo y fecha.</li>
+            <li>Datos del cliente.</li>
+            <li>Cuotas cobradas, descuento y forma de pago.</li>
+            <li><b>Saldo anterior</b> y <b>saldo que queda</b>.</li>
+          </ul></div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">17</span><span class="who">Persona que atiende</span><b>Imprime</b> el recibo y se lo <b>entrega al cliente</b>.</div></div>
+        <div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step"><div class="main"><div class="node start">FIN: pago registrado y dinero en caja</div></div><div></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== 2. CASOS ===================== -->
+  <section id="casos">
+    <span class="sec-num">PARTE 2</span>
+    <h2>¿El cliente pagó exacto, menos o más?</h2>
+    <p class="lead">El sistema reparte el dinero siempre <b>empezando por la cuota más antigua</b>.</p>
+    <div class="grid">
+      <div class="card c-ok"><h3>Pagó exacto</h3><p>Todas las cuotas marcadas quedan <b>pagadas</b>.</p></div>
+      <div class="card c-user"><h3>Pagó varias cuotas</h3><p>Se cobran todas en una sola operación y salen en <b>un solo recibo</b>.</p></div>
+      <div class="card c-warn"><h3>Pagó menos (pago parcial)</h3><p>Se pagan completas las cuotas que alcance. La cuota donde se acaba el dinero recibe un <b>abono</b> y queda pendiente solo por lo que falta. Las demás no se tocan.</p></div>
+      <div class="card c-ok"><h3>Pagó más y se da vuelto</h3><p>Se marca <b>“Dar vuelto”</b>. A la caja entra solo el total a pagar.</p></div>
+      <div class="card c-sys"><h3>Pagó más y no quiere vuelto</h3><p>Lo que sobra se toma como <b>adelanto</b>: baja la deuda y las cuotas siguientes se hacen más pequeñas.</p></div>
+      <div class="card c-stop"><h3>Con descuento</h3><p>El descuento se resta de la deuda (se le perdona al cliente) y queda registrado aparte, con quién lo hizo.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. EJEMPLO ===================== -->
+  <section id="ejemplo">
+    <span class="sec-num">PARTE 3</span>
+    <h2>Ejemplo de pago parcial</h2>
+    <p class="lead">El cliente tiene cuotas de <b>S/ 44.30</b>. Se marcan <b>3 cuotas</b> (total S/ 132.90), pero solo trae <b>S/ 100.00</b>.</p>
+    <table class="ex">
+      <tr><th>Cuota</th><th>Monto de la cuota</th><th>Se paga</th><th>Cómo queda</th></tr>
+      <tr class="ok"><td>Cuota 1</td><td class="r">S/ 44.30</td><td class="r">S/ 44.30</td><td>Pagada</td></tr>
+      <tr class="ok"><td>Cuota 2</td><td class="r">S/ 44.30</td><td class="r">S/ 44.30</td><td>Pagada</td></tr>
+      <tr class="hl"><td>Cuota 3</td><td class="r">S/ 44.30</td><td class="r">S/ 11.40</td><td>Pendiente por <b>S/ 32.90</b></td></tr>
+      <tr><th>Total</th><th class="r">S/ 132.90</th><th class="r">S/ 100.00</th><th></th></tr>
+    </table>
+    <p class="tip">Antes de confirmar, la pantalla muestra este mismo aviso: <i>“Pago parcial: 2 cuotas completas (1, 2) + abono de S/ 11.40 a la cuota 3, que queda pendiente por S/ 32.90”</i>.</p>
+  </section>
+
+  <!-- ===================== 4. DEUDA ===================== -->
+  <section id="deuda">
+    <span class="sec-num">PARTE 4</span>
+    <h2>¿Qué pasa con la deuda en cada pago?</h2>
+    <p class="lead">La deuda tiene dos partes: el <b>capital</b> (lo que se prestó) y el <b>interés</b> (la ganancia). Cada pago se reparte entre las dos <b>en la misma proporción</b> en que se deben.</p>
+    <div class="grid">
+      <div class="card"><h3>Deuda al empezar</h3><p class="big">S/ 1,150.00</p><p>Capital S/ 1,000 + interés S/ 150</p></div>
+      <div class="card"><h3>El cliente paga una cuota</h3><p class="big">S/ 44.30</p><p>S/ 38.52 van al capital y S/ 5.78 al interés</p></div>
+      <div class="card"><h3>Deuda que queda</h3><p class="big">S/ 1,105.70</p><p>Capital S/ 961.48 + interés S/ 144.22</p></div>
+    </div>
+    <p class="tip">Así, en cualquier momento se sabe cuánto del dinero cobrado fue capital recuperado y cuánto fue ganancia. Cada movimiento queda en el <b>historial del préstamo</b>.</p>
+  </section>
+
+  <!-- ===================== 5. PANEL ===================== -->
+  <section id="panel">
+    <span class="sec-num">PARTE 5</span>
+    <h2>El semáforo de “Próximos cobros”</h2>
+    <p class="lead">En la pantalla de <b>Inicio</b>, cada préstamo activo aparece con un color que indica qué tan urgente es cobrarle.</p>
+    <div class="grid">
+      <div class="card c-stop"><h3><span class="badge" style="background:#d33a3a">Préstamo vencido</span></h3><p>Ya pasó la fecha de la <b>última cuota</b> y todavía debe. Al presionarlo, el sistema pregunta si se quiere pasar a <b>préstamo antiguo</b> (recuperación).</p></div>
+      <div class="card c-warn"><h3><span class="badge" style="background:#e07a10">Regularizar (mora)</span></h3><p>Tiene una cuota <b>atrasada</b>. Hay que cobrarle lo antes posible.</p></div>
+      <div class="card c-gold"><h3><span class="badge" style="background:#C9A227">Vence hoy / en 1-2 días</span></h3><p>La próxima cuota vence <b>pronto</b>. Botón <b>Cobrar</b>.</p></div>
+      <div class="card c-ok"><h3><span class="badge" style="background:#1f9d55">Al día</span></h3><p>No debe nada todavía. Igual se puede registrar un pago adelantado.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 6. GLOSARIO ===================== -->
+  <section id="palabras">
+    <span class="sec-num">PARTE 6</span>
+    <h2>Palabras clave</h2>
+    <dl class="gl">
+      <dt>Cuota</dt><dd>Cada uno de los pagos que el cliente debe hacer según su cronograma.</dd>
+      <dt>Pago parcial / abono</dt><dd>Cuando el cliente paga menos de lo que vale la cuota. Lo que falta sigue pendiente.</dd>
+      <dt>Mora</dt><dd>Cuando el cliente tiene una cuota cuya fecha ya pasó y no la ha pagado.</dd>
+      <dt>Descuento</dt><dd>Dinero que se le perdona al cliente. Baja su deuda y queda registrado.</dd>
+      <dt>Vuelto</dt><dd>El cambio que se le devuelve al cliente cuando entrega más de lo que debe pagar.</dd>
+      <dt>Capital</dt><dd>La parte de la deuda que corresponde al dinero prestado.</dd>
+      <dt>Interés</dt><dd>La parte de la deuda que corresponde a la ganancia por prestar.</dd>
+      <dt>Saldo</dt><dd>Lo que el cliente todavía debe: capital + interés pendientes.</dd>
+      <dt>Recibo</dt><dd>El comprobante que se imprime y se entrega al cliente después de cada pago.</dd>
+    </dl>
+  </section>
+
+</div>
+</body>
+</html>

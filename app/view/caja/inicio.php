@@ -352,6 +352,42 @@
                                 <?php endforeach; ?>
                                 <?php endif; ?>
 
+                                <!-- Cobros de Ventas -->
+                                <tr>
+                                    <td colspan="6" class="arqueo-sec-header" style="background:#f3e8ff; color:#6b21a8;">
+                                        <i class="fa fa-shopping-cart mr-1"></i> Cobros de Ventas
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="arqueo-col-header" style="width:110px;">Fecha</th>
+                                    <th class="arqueo-col-header" style="width:90px;">Hora</th>
+                                    <th class="arqueo-col-header">Cliente</th>
+                                    <th class="arqueo-col-header">Producto / Método de Pago</th>
+                                    <th class="arqueo-col-header ing text-right" style="width:140px;">Ingresos</th>
+                                    <th class="arqueo-col-header egr text-right" style="width:140px;">Egresos</th>
+                                </tr>
+                                <?php
+                                $suma_ventas = 0;
+                                foreach ((array)$ventas_caja as $vc):
+                                    $suma_ventas += $vc->venta_pago_monto;
+                                    ?>
+                                    <tr class="data-row">
+                                        <td><?= date('d/m/Y', strtotime($vc->venta_pago_fecha)) ?></td>
+                                        <td><?= date('H:i:s', strtotime($vc->venta_pago_fecha)) ?></td>
+                                        <td><?= htmlspecialchars($vc->cliente_nombre . ' ' . $vc->cliente_apellido_paterno) ?></td>
+                                        <td>
+                                            <?= htmlspecialchars(mb_strimwidth((string)$vc->venta_producto, 0, 60, '…')) ?>
+                                            <br><?= DesgloseMetodos::badge($vc->metodo_pago_nombre) ?>
+                                            <small class="text-muted"><?= htmlspecialchars($vc->venta_pago_cuenta ?? '') ?></small>
+                                        </td>
+                                        <td class="text-right m-ing">S/ <?= number_format($vc->venta_pago_monto, 2) ?></td>
+                                        <td></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <?php if (empty($ventas_caja)): ?>
+                                    <tr class="arqueo-empty"><td colspan="6">No se han cobrado ventas en este turno.</td></tr>
+                                <?php endif; ?>
+
                                 <!-- Préstamos -->
                                 <tr>
                                     <td colspan="6" class="arqueo-sec-header prestamos">
@@ -362,7 +398,7 @@
                                     <th class="arqueo-col-header" style="width:110px;">Fecha</th>
                                     <th class="arqueo-col-header" style="width:90px;">Hora</th>
                                     <th class="arqueo-col-header">Cliente</th>
-                                    <th class="arqueo-col-header">Tipo de Pago</th>
+                                    <th class="arqueo-col-header">Tipo / De dónde salió</th>
                                     <th class="arqueo-col-header ing text-right" style="width:140px;">Ingresos</th>
                                     <th class="arqueo-col-header egr text-right" style="width:140px;">Egresos</th>
                                 </tr>
@@ -384,8 +420,21 @@
                                                     <span class="badge badge-danger ml-1">ANULADO</span>
                                                 <?php endif; ?>
                                             </td>
-                                            <td>Préstamo <?= ucfirst($prestamo->prestamo_tipo_pago) ?></td>
-                                            <td></td>
+                                            <td>
+                                                Préstamo <?= ucfirst($prestamo->prestamo_tipo_pago) ?><br>
+                                                <?php if ($prestamo->metodo_pago_nombre): ?>
+                                                    <?= DesgloseMetodos::badge($prestamo->metodo_pago_nombre) ?>
+                                                    <small class="text-muted"><?= htmlspecialchars($prestamo->prestamo_desembolso_cuenta ?? '') ?></small>
+                                                <?php else: ?>
+                                                    <small class="text-muted">Origen sin registrar</small>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="text-right m-ing">
+                                                <?php if (!$es_anulado && $prestamo->prestamo_comision > 0): ?>
+                                                    S/ <?= number_format($prestamo->prestamo_comision, 2) ?>
+                                                    <br><small class="text-muted">Comisión</small>
+                                                <?php endif; ?>
+                                            </td>
                                             <td class="text-right <?= $es_anulado ? 'text-muted' : 'm-egr' ?>">
                                                 <?php if ($es_anulado): ?>
                                                     <del>S/ <?= number_format($prestamo->prestamo_monto, 2) ?></del>
@@ -496,7 +545,9 @@
                         <!-- └─────────────────────────────────────┘ -->
                         <?php
                         $monto_apertura         = $ultima_caja->monto_apertura_caja;
-                        $total_ingresos         = $suma_pagos + $suma_amortizaciones + $suma_ingresos_manuales;
+                        $arqueo                 = DesgloseMetodos::arqueo($monto_apertura, $suma_ingresos_manuales, $suma_gastos_empresa,
+                                                      $pagos_caja, $amortizaciones_caja, $ventas_caja, $prestamos_caja);
+                        $total_ingresos         = $suma_pagos + $suma_amortizaciones + $suma_ventas + $arqueo['comisiones'] + $suma_ingresos_manuales;
                         $total_egresos          = $suma_prestamos + $suma_gastos_empresa;
                         $saldo_actual_calculado = $monto_apertura + $total_ingresos - $total_egresos;
                         ?>
@@ -541,6 +592,71 @@
                                         </td>
                                         <td style="padding: 12px 18px; font-size: 20px; font-weight: 800; color: #fff; text-align: right; background: #4e73df; border-radius: 0 8px 8px 0; font-family: 'Segoe UI', Arial, sans-serif;">
                                             S/ <?= number_format($saldo_actual_calculado, 2) ?>
+                                        </td>
+                                    </tr>
+                                    <?php
+                                    // Efectivo y digital por separado (Yape / Plin / transferencias no están físicamente en caja)
+                                    $desglose_caja        = $arqueo['ingresos'];
+                                    $efectivo_fisico_caja = $arqueo['efectivo_fisico'];
+                                    ?>
+                                    <tr><td colspan="2" style="padding-top: 14px; font-size: 12px; font-weight: 700; color: #475569; text-align: right;">
+                                        Ingresos por método de pago
+                                    </td></tr>
+                                    <?php foreach ($desglose_caja['metodos'] as $nombre_m => $monto_m): ?>
+                                        <tr>
+                                            <td style="padding: 4px 24px 4px 0; font-size: 13px; color: #475569; text-align: right;">
+                                                <?= DesgloseMetodos::badge($nombre_m) ?>
+                                                <small class="text-muted"><?= DesgloseMetodos::es_efectivo($nombre_m) ? '(físico)' : '(digital)' ?></small>
+                                            </td>
+                                            <td style="padding: 4px 0; font-size: 13px; font-weight: 600; text-align: right;">
+                                                S/ <?= number_format($monto_m, 2) ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    <tr>
+                                        <td style="padding: 6px 24px 6px 0; font-size: 13px; font-weight: 700; color: #1d4ed8; text-align: right;">
+                                            Total digital (Yape + Plin + Transferencia):
+                                        </td>
+                                        <td style="padding: 6px 0; font-size: 14px; font-weight: 700; color: #1d4ed8; text-align: right;">
+                                            S/ <?= number_format($desglose_caja['digital'], 2) ?>
+                                        </td>
+                                    </tr>
+                                    <tr><td colspan="2" style="padding-top: 14px; font-size: 12px; font-weight: 700; color: #475569; text-align: right;">
+                                        Préstamos entregados, según de dónde salió el dinero
+                                    </td></tr>
+                                    <?php foreach ($arqueo['salidas']['metodos'] as $nombre_m => $monto_m): ?>
+                                        <tr>
+                                            <td style="padding: 4px 24px 4px 0; font-size: 13px; color: #475569; text-align: right;">
+                                                <?= DesgloseMetodos::badge($nombre_m) ?>
+                                                <small class="text-muted"><?= DesgloseMetodos::es_efectivo($nombre_m) ? '(físico)' : '(digital)' ?></small>
+                                            </td>
+                                            <td style="padding: 4px 0; font-size: 13px; font-weight: 600; text-align: right;">
+                                                - S/ <?= number_format($monto_m, 2) ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    <tr>
+                                        <td style="padding: 4px 24px 4px 0; font-size: 13px; color: #475569; text-align: right;">
+                                            Comisiones Yape / Plin ganadas:
+                                        </td>
+                                        <td style="padding: 4px 0; font-size: 13px; font-weight: 600; text-align: right;">
+                                            S/ <?= number_format($arqueo['comisiones'], 2) ?>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 6px 24px 6px 0; font-size: 13px; font-weight: 700; color: #1d4ed8; text-align: right;">
+                                            Movimiento neto en cuentas (entró − salió):
+                                        </td>
+                                        <td style="padding: 6px 0; font-size: 14px; font-weight: 700; color: #1d4ed8; text-align: right;">
+                                            S/ <?= number_format($arqueo['digital_neto'], 2) ?>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px 24px 10px 16px; font-size: 14px; font-weight: 700; color: #14532d; text-align: right; background: #dcfce7; border-radius: 8px 0 0 8px;">
+                                            Efectivo físico que debe haber en caja:
+                                        </td>
+                                        <td style="padding: 10px 18px; font-size: 17px; font-weight: 800; color: #14532d; text-align: right; background: #dcfce7; border-radius: 0 8px 8px 0;">
+                                            S/ <?= number_format($efectivo_fisico_caja, 2) ?>
                                         </td>
                                     </tr>
                                 </table>

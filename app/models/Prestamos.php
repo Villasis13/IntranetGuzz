@@ -3,6 +3,103 @@ class Prestamos
 {
     private $pdo;
     private $log;
+
+    /**
+     * Condición SQL (alias "p" = prestamos): el cliente NO está al día, por lo que su garantía
+     * podría venderse. Si el cliente está pagando al día, la garantía no se puede vender.
+     *  - Debe tener saldo pendiente.
+     *  - Activo (1): tiene al menos una cuota pendiente con fecha ya vencida.
+     *  - En recuperación (3): sin acuerdo vigente, o con el próximo abono vencido, o
+     *    (acuerdo sin fecha, frecuencia "Libre") sin abonos en los últimos 30 días.
+     * Cancelados (2, 4) y anulados (5) nunca califican.
+     */
+    const SQL_GARANTIA_EN_MORA = "(p.prestamo_saldo_pagar > 0 AND (
+            (p.prestamo_estado = 1 AND EXISTS (SELECT 1 FROM pagos_diarios pdm
+                WHERE pdm.id_prestamos = p.id_prestamos AND pdm.pago_diario_estado = 1
+                  AND pdm.pago_diario_fecha < CURDATE()))
+            OR (p.prestamo_estado = 3 AND (
+                NOT EXISTS (SELECT 1 FROM prestamos_acuerdos am
+                    WHERE am.id_prestamos = p.id_prestamos AND am.prestamo_acuerdo_estado = 1)
+                OR EXISTS (SELECT 1 FROM prestamos_acuerdos am
+                    WHERE am.id_prestamos = p.id_prestamos AND am.prestamo_acuerdo_estado = 1
+                      AND am.prestamo_acuerdo_proxima_fecha < CURDATE())
+                OR (EXISTS (SELECT 1 FROM prestamos_acuerdos am
+                        WHERE am.id_prestamos = p.id_prestamos AND am.prestamo_acuerdo_estado = 1
+                          AND am.prestamo_acuerdo_proxima_fecha IS NULL)
+                    AND NOT EXISTS (SELECT 1 FROM pagos pam
+                        WHERE pam.id_prestamo = p.id_prestamos
+                          AND pam.pago_fecha >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)))
+            ))
+        ))";
+
+    /** Datos de venta de la garantía de un préstamo (incluye en_mora calculado). */
+    public function info_venta_garantia($id_prestamo){
+        try{
+            $sql = 'SELECT p.*, ' . self::SQL_GARANTIA_EN_MORA . ' AS garantia_en_mora
+                    FROM prestamos p WHERE p.id_prestamos = ?';
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute([$id_prestamo]);
+            return $stm->fetch();
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            return null;
+        }
+    }
+
+    /**
+     * Stock de garantías en custodia: préstamos vigentes (activos o en recuperación, con saldo)
+     * que tienen garantía y que aún no se vendió. Incluye si el cliente está atrasado
+     * (garantia_en_mora), si está marcado como moroso (cliente_estado = 0) y sus fotos.
+     */
+    public function listar_stock_garantias(){
+        try{
+            $sql = "SELECT p.id_prestamos, p.prestamo_fecha_emision, p.prestamo_estado, p.prestamo_saldo_pagar,
+                           p.prestamo_monto, p.prestamo_garantia, p.prestamo_garantia_tipo, p.prestamo_garantia_nombre,
+                           p.prestamo_garantia_estado, p.prestamo_garantia_valor_real, p.prestamo_garantia_valor_asignado,
+                           p.prestamo_garantia_venta_habilitada,
+                           c.cliente_dni, c.cliente_nombre, c.cliente_apellido_paterno, c.cliente_apellido_materno,
+                           c.cliente_estado,
+                           " . self::SQL_GARANTIA_EN_MORA . " AS garantia_en_mora,
+                           (SELECT GROUP_CONCAT(a.id_adjunto ORDER BY a.id_adjunto) FROM adjuntos a
+                              WHERE a.adjunto_tipo = 'garantia' AND a.id_referencia = p.id_prestamos
+                                AND a.adjunto_estado = 1) AS fotos_ids
+                    FROM prestamos p
+                    INNER JOIN clientes c ON c.id_cliente = p.id_cliente
+                    WHERE TRIM(COALESCE(p.prestamo_garantia, '')) <> ''
+                      AND p.prestamo_garantia_vendida = 0
+                      AND p.prestamo_estado IN (1, 3)
+                      AND p.prestamo_saldo_pagar > 0
+                    ORDER BY p.prestamo_fecha_emision DESC";
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute();
+            return $stm->fetchAll();
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            return [];
+        }
+    }
+
+    /** Garantías que hoy se pueden vender: habilitadas, no vendidas y con el cliente atrasado. */
+    public function listar_garantias_vendibles(){
+        try{
+            $sql = "SELECT p.id_prestamos, p.prestamo_garantia, p.prestamo_garantia_valor_asignado,
+                           p.prestamo_saldo_pagar, c.cliente_dni, c.cliente_nombre,
+                           c.cliente_apellido_paterno, c.cliente_apellido_materno
+                    FROM prestamos p
+                    INNER JOIN clientes c ON c.id_cliente = p.id_cliente
+                    WHERE p.prestamo_garantia_venta_habilitada = 1
+                      AND p.prestamo_garantia_vendida = 0
+                      AND TRIM(COALESCE(p.prestamo_garantia, '')) <> ''
+                      AND " . self::SQL_GARANTIA_EN_MORA . "
+                    ORDER BY p.id_prestamos DESC";
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute();
+            return $stm->fetchAll();
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            return [];
+        }
+    }
     public function __construct(){
         $this->pdo = Database::getConnection();
         $this->log = new Log();
@@ -25,9 +122,12 @@ class Prestamos
             $sql = "SELECT p.*, 
                        g.cliente_nombre AS garante_nombre, 
                        g.cliente_apellido_paterno AS garante_paterno, 
-                       g.cliente_apellido_materno AS garante_materno
+                       g.cliente_apellido_materno AS garante_materno,
+                       g.cliente_dni AS garante_dni,
+                       mp.metodo_pago_nombre AS desembolso_metodo_nombre
                 FROM prestamos p
                 LEFT JOIN clientes g ON p.prestamo_garante = g.id_cliente
+                LEFT JOIN metodos_pago mp ON mp.id_metodo_pago = p.prestamo_desembolso_metodo
                 WHERE p.id_prestamos = ?";
             $stm = $this->pdo->prepare($sql);
             $stm->execute([$id_prestamo]);
@@ -64,9 +164,52 @@ class Prestamos
 		}
 	}
 
+    /** Roles que pueden autorizar un préstamo a un cliente moroso (SuperAdmin y Admin). */
+    const ROLES_AUTORIZAN = array(2, 3);
+
+    /** Devuelve el usuario si las credenciales son de un administrador activo; si no, null. */
+    public function validar_autorizador($nickname, $clave){
+        try{
+            $stm = $this->pdo->prepare('SELECT u.id_usuario, u.usuario_nickname, u.usuario_contrasenha, u.id_rol, r.rol_nombre
+                                        FROM usuarios u INNER JOIN roles r ON r.id_rol = u.id_rol
+                                        WHERE u.usuario_nickname = ? AND u.usuario_estado = 1 LIMIT 1');
+            $stm->execute([$nickname]);
+            $u = $stm->fetch();
+            if ($u && in_array((int)$u->id_rol, self::ROLES_AUTORIZAN, true)
+                && password_verify((string)$clave, $u->usuario_contrasenha)) {
+                return $u;
+            }
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+        }
+        return null;
+    }
+
+    /** Máximo de préstamos vigentes en los que una misma persona puede ser garante. */
+    const LIMITE_GARANTE = 2;
+
+    /**
+     * Préstamos vigentes (activos o en recuperación, con saldo) en los que la persona es garante.
+     * Los cancelados no cuentan: ahí el garante deja de existir. $excluir_prestamo sirve al editar.
+     */
+    public function contar_garantias_vigentes($id_garante, $excluir_prestamo = 0){
+        try{
+            $sql = 'select count(*) from prestamos
+                    where prestamo_garante = ? and prestamo_estado in (1,3) and prestamo_saldo_pagar > 0
+                      and id_prestamos <> ?';
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute([$id_garante, (int)$excluir_prestamo]);
+            return (int)$stm->fetchColumn();
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            return 0;
+        }
+    }
+
     public function duplicidad_garante($id){
         try{
-            $sql = 'select * from prestamos where prestamo_garante = ? and prestamo_estado=1' ;
+            // Un préstamo activo pero con saldo en cero ya está cancelado: su garante queda libre
+            $sql = 'select * from prestamos where prestamo_garante = ? and prestamo_estado=1 and prestamo_saldo_pagar > 0' ;
             $stm = $this->pdo->prepare($sql);
             $stm->execute([$id]);
             return $stm->fetch();
@@ -165,9 +308,13 @@ class Prestamos
 
     public function listar_prestamos_cliente($id){
         try{
-            $sql = 'select p.*,c.*,cl.cliente_nombre as nombre_garante,cl.cliente_apellido_paterno as apellido_garante from prestamos as p
+            // En un préstamo cancelado el garante deja de existir: no se une su nombre
+            $sql = 'select p.*,c.*,cl.cliente_nombre as nombre_garante,cl.cliente_apellido_paterno as apellido_garante,
+                        (p.prestamo_estado in (2,4) or p.prestamo_saldo_pagar <= 0) as prestamo_cancelado
+                    from prestamos as p
          			inner join clientes as c on p.id_cliente = c.id_cliente
                     left join clientes as cl on p.prestamo_garante = cl.id_cliente
+                        and not (p.prestamo_estado in (2,4) or p.prestamo_saldo_pagar <= 0)
          			where p.id_cliente = ?' ;
             $stm = $this->pdo->prepare($sql);
             $stm->execute([$id]);
@@ -191,12 +338,25 @@ class Prestamos
 						(select count(*) from pagos_diarios pd
 							where pd.id_prestamos = p.id_prestamos and pd.pago_diario_estado = 1) as cuotas_pendientes,
 						(select count(*) from pagos_diarios pd
-							where pd.id_prestamos = p.id_prestamos and pd.pago_diario_estado <> 2) as cuotas_total
+							where pd.id_prestamos = p.id_prestamos and pd.pago_diario_estado <> 2) as cuotas_total,
+						' . self::SQL_GARANTIA_EN_MORA . ' as garantia_en_mora
 					from prestamos as p
-					inner join clientes as c on p.id_cliente = c.id_cliente';
-			$stm = $this->pdo->prepare($sql);
-			$stm->execute();
-			return $stm->fetchAll();
+					inner join clientes as c on p.id_cliente = c.id_cliente
+					where not (p.prestamo_estado in (2,4,5)
+					           or (p.prestamo_estado in (1,3) and p.prestamo_saldo_pagar <= 0))';
+			// Los cancelados (estado 2/4 o saldo en cero) y los anulados (estado 5)
+			// solo se ven en el historial del cliente
+			try {
+				$stm = $this->pdo->prepare($sql);
+				$stm->execute();
+				return $stm->fetchAll();
+			} catch (Throwable $e1) {
+				// Respaldo si la BD aún no tiene las tablas de recuperación: sin el dato de mora de la garantía
+				$this->log->insertar($e1->getMessage(), get_class($this).'|'.__FUNCTION__);
+				$stm = $this->pdo->prepare(str_replace(self::SQL_GARANTIA_EN_MORA, '0', $sql));
+				$stm->execute();
+				return $stm->fetchAll();
+			}
 		} catch (Throwable $e){
 			$this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
 			return [];
@@ -274,9 +434,12 @@ class Prestamos
     public function listar_prestamos_desde($fecha_apertura) {
         try {
             // CORRECCIÓN: Ahora filtramos estrictamente por prestamo_fecha_sistema
-            $sql = "SELECT p.*, c.cliente_nombre, c.cliente_apellido_paterno 
+            // desembolso_neto: lo que recibió el cliente (monto menos comisión Yape / Plin)
+            $sql = "SELECT p.*, c.cliente_nombre, c.cliente_apellido_paterno, mp.metodo_pago_nombre,
+                   p.prestamo_monto - p.prestamo_comision AS desembolso_neto
             FROM prestamos p
             INNER JOIN clientes c ON p.id_cliente = c.id_cliente
+            LEFT JOIN metodos_pago mp ON mp.id_metodo_pago = p.prestamo_desembolso_metodo
             WHERE p.prestamo_fecha_sistema >= ?";
 
             $stm = $this->pdo->prepare($sql);

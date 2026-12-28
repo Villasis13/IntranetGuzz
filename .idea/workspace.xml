@@ -1,0 +1,566 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="a45ddd29-2b2b-4f2f-acb0-6082a2aad1ac" name="Changes" comment="feat(Todo)/Observaciones">
+      <change afterPath="$PROJECT_DIR$/.claude/settings.local.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/IntranetGuzz.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/blade.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/7d66dda6-4126-4a74-8ea3-3884901e69d8/storage_v2/_src_/schema/guzz_bd.c_E4Fw.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/7d66dda6-4126-4a74-8ea3-3884901e69d8/storage_v2/_src_/schema/information_schema.FNRwLQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/7d66dda6-4126-4a74-8ea3-3884901e69d8/storage_v2/_src_/schema/mysql.osA4Bg.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/7d66dda6-4126-4a74-8ea3-3884901e69d8/storage_v2/_src_/schema/performance_schema.kIw0nw.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/7d66dda6-4126-4a74-8ea3-3884901e69d8/storage_v2/_src_/schema/sys.zb4BAA.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/laravel-idea.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/material_theme_project_new.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/php.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/05/log-2025-05-16.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/05/log-2025-05-29.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-02.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-03.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-04.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-06.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-10.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-12.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-20.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-23.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-25.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-29.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/06/log-2025-06-30.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/07/log-2025-07-02.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/07/log-2025-07-04.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/07/log-2025-07-07.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/07/log-2025-07-26.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/07/log-2025-07-28.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/07/log-2025-07-30.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/07/log-2025-07-31.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2025/08/log-2025-08-18.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/02/log-2026-02-13.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/04/log-2026-04-06.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/04/log-2026-04-07.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/04/log-2026-04-22.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/04/log-2026-04-23.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-02.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-12.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-13.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-22.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-23.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-25.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-26.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/05/log-2026-05-30.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/06/log-2026-06-01.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/06/log-2026-06-12.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/06/log-2026-06-13.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/2026/06/log-2026-06-14.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/req/realizar_pago_sist_guzz.html" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ChangesViewManager">
+    <option name="groupingKeys">
+      <option value="directory" />
+    </option>
+  </component>
+  <component name="ComposerSettings">
+    <execution>
+      <execution>
+        <execution>
+          <execution>
+            <execution />
+          </execution>
+        </execution>
+      </execution>
+    </execution>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Villasis13&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Villasis13/IntranetGuzz.git&quot;,
+    &quot;accountId&quot;: &quot;c0952265-dfc7-47c2-bcf7-7797c956029f&quot;
+  }
+}</component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="PhpServers">
+    <servers>
+      <server host="localhost" id="3a5abfa0-9a6c-48e9-a65a-2711eac2196d" name="localhost" />
+    </servers>
+  </component>
+  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="C:\laragon\bin\php\php-8.2.22-Win32-vs16-x64\php.exe" />
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3
+}</component>
+  <component name="ProjectId" id="2xCGyxgWAHVBr51bKhUw5jWmlmg" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+    <option name="showMembers" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.laravel-idea.update-module-directories&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.laravel_idea.move_run_console_settings&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/laragon/www/mundo_fantasia&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.stylelint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.stylelint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;configurable.group.language&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  },
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;mysql_aurora&quot;
+    ]
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\laragon\www\IntranetGuzz\app\view\admin" />
+      <recent name="C:\laragon\www\IntranetGuzz\app\view\ventas" />
+      <recent name="C:\laragon\www\IntranetGuzz\uploads" />
+      <recent name="C:\laragon\www\IntranetGuzz\app\view\cobros" />
+      <recent name="C:\laragon\www\IntranetGuzz\app\view\prestamos" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-PS-262.8665.325" />
+        <option value="bundled-php-predefined-a98d8de5180a-ff90ddd8021d-com.jetbrains.php.sharedIndexes-PS-262.8665.325" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="a45ddd29-2b2b-4f2f-acb0-6082a2aad1ac" name="Changes" comment="" />
+      <created>1747434899830</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1747434899830</updated>
+      <workItem from="1747434901315" duration="890000" />
+      <workItem from="1747664536277" duration="128000" />
+      <workItem from="1748542849835" duration="5266000" />
+      <workItem from="1748727409739" duration="599000" />
+      <workItem from="1748845393338" duration="12224000" />
+      <workItem from="1748857895844" duration="14379000" />
+      <workItem from="1748888688383" duration="20970000" />
+      <workItem from="1748981440240" duration="3000" />
+      <workItem from="1748981464673" duration="8548000" />
+      <workItem from="1749071326133" duration="2521000" />
+      <workItem from="1749191086543" duration="10953000" />
+      <workItem from="1749227626184" duration="56000" />
+      <workItem from="1749600500501" duration="3912000" />
+      <workItem from="1750870623950" duration="5455000" />
+      <workItem from="1751438852082" duration="8297000" />
+      <workItem from="1751659302132" duration="8337000" />
+      <workItem from="1751736912687" duration="15068000" />
+      <workItem from="1751932340963" duration="35000" />
+      <workItem from="1752016902685" duration="1904000" />
+      <workItem from="1752075610202" duration="498000" />
+      <workItem from="1752079890281" duration="610000" />
+      <workItem from="1752085682785" duration="71000" />
+      <workItem from="1753366296276" duration="1261000" />
+      <workItem from="1753534279660" duration="7312000" />
+      <workItem from="1753547541286" duration="32000" />
+      <workItem from="1753734224729" duration="14794000" />
+      <workItem from="1753920878438" duration="11145000" />
+      <workItem from="1753987160775" duration="471000" />
+      <workItem from="1753988178946" duration="2572000" />
+      <workItem from="1753993577391" duration="23000" />
+      <workItem from="1754100410395" duration="54000" />
+      <workItem from="1755500728973" duration="3793000" />
+      <workItem from="1755530998530" duration="16000" />
+      <workItem from="1755553879852" duration="253000" />
+      <workItem from="1767967551543" duration="161000" />
+      <workItem from="1770758734517" duration="610000" />
+      <workItem from="1770762072800" duration="83000" />
+      <workItem from="1771016658055" duration="178000" />
+      <workItem from="1771951002334" duration="879000" />
+      <workItem from="1772290076159" duration="1011000" />
+      <workItem from="1772292561048" duration="599000" />
+      <workItem from="1774971774309" duration="426000" />
+      <workItem from="1775496048171" duration="662000" />
+      <workItem from="1775576231001" duration="2230000" />
+      <workItem from="1776259934532" duration="1897000" />
+      <workItem from="1776347079914" duration="634000" />
+      <workItem from="1776376335032" duration="622000" />
+      <workItem from="1776441321796" duration="638000" />
+      <workItem from="1776873217207" duration="673000" />
+      <workItem from="1777046403876" duration="414000" />
+      <workItem from="1777731798313" duration="3660000" />
+      <workItem from="1777739015443" duration="56000" />
+      <workItem from="1778594885503" duration="1707000" />
+      <workItem from="1778704267481" duration="61000" />
+      <workItem from="1778774753460" duration="612000" />
+      <workItem from="1779459545860" duration="8212000" />
+      <workItem from="1779485840174" duration="428000" />
+      <workItem from="1779557594778" duration="93000" />
+      <workItem from="1779557783822" duration="2914000" />
+      <workItem from="1779803439088" duration="1401000" />
+      <workItem from="1779807400475" duration="3589000" />
+      <workItem from="1780154509082" duration="3666000" />
+      <workItem from="1781226427317" duration="7304000" />
+      <workItem from="1781537671906" duration="648000" />
+      <workItem from="1782088298764" duration="1683000" />
+      <workItem from="1782230777370" duration="137000" />
+      <workItem from="1782567512973" duration="3035000" />
+      <workItem from="1782571855509" duration="472000" />
+      <workItem from="1782827345660" duration="4040000" />
+      <workItem from="1783433585441" duration="462000" />
+      <workItem from="1784039283711" duration="750000" />
+      <workItem from="1784297135299" duration="1262000" />
+      <workItem from="1787148015974" duration="8844000" />
+      <workItem from="1791301099063" duration="368000" />
+      <workItem from="1791314575377" duration="13000" />
+      <workItem from="1791406904544" duration="295000" />
+    </task>
+    <task id="LOCAL-00001" summary="Commit general programación 1">
+      <option name="closed" value="true" />
+      <created>1748877727414</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1748877727414</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Cambios generales Wagner">
+      <option name="closed" value="true" />
+      <created>1748990821373</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1748990821373</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Commit general">
+      <option name="closed" value="true" />
+      <created>1770762117326</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1770762117326</updated>
+    </task>
+    <task id="LOCAL-00004" summary="feat(Log)/Arreglando variables públicas por la versión de php">
+      <option name="closed" value="true" />
+      <created>1775576281198</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1775576281198</updated>
+    </task>
+    <task id="LOCAL-00005" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1777739063188</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1777739063188</updated>
+    </task>
+    <task id="LOCAL-00006" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1778704307001</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1778704307001</updated>
+    </task>
+    <task id="LOCAL-00007" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1779471445304</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1779471445304</updated>
+    </task>
+    <task id="LOCAL-00008" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1779486259248</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1779486259248</updated>
+    </task>
+    <task id="LOCAL-00009" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1779560044612</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1779560044612</updated>
+    </task>
+    <task id="LOCAL-00010" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1779804885819</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1779804885819</updated>
+    </task>
+    <task id="LOCAL-00011" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1779812605213</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1779812605213</updated>
+    </task>
+    <task id="LOCAL-00012" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1780157624437</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1780157624437</updated>
+    </task>
+    <task id="LOCAL-00013" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1781537710777</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1781537710777</updated>
+    </task>
+    <task id="LOCAL-00014" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1782230907302</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1782230907302</updated>
+    </task>
+    <task id="LOCAL-00015" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1782841011655</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1782841011655</updated>
+    </task>
+    <task id="LOCAL-00016" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1784297807532</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1784297807532</updated>
+    </task>
+    <task id="LOCAL-00017" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1787155464975</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1787155464975</updated>
+    </task>
+    <task id="LOCAL-00018" summary="feat(Todo)/Observaciones">
+      <option name="closed" value="true" />
+      <created>1791406917808</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1791406917808</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="CHECK_CODE_SMELLS_BEFORE_PROJECT_COMMIT" value="false" />
+    <option name="CHECK_NEW_TODO" value="false" />
+    <MESSAGE value="Cambios generales Wagner" />
+    <MESSAGE value="Commit general programación 1" />
+    <MESSAGE value="Commit general" />
+    <MESSAGE value="feat(Log)/Arreglando variables públicas por la versión de php" />
+    <MESSAGE value="feat(Todo)/Observaciones" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(Todo)/Observaciones" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CajaController.php</url>
+          <line>249</line>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/PrestamosController.php</url>
+          <line>161</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/PrestamosController.php</url>
+          <line>180</line>
+          <option name="timeStamp" value="8" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/PrestamosController.php</url>
+          <line>295</line>
+          <option name="timeStamp" value="10" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/PrestamosController.php</url>
+          <line>482</line>
+          <option name="timeStamp" value="11" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/PrestamosController.php</url>
+          <line>103</line>
+          <option name="timeStamp" value="14" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CobrosController.php</url>
+          <line>201</line>
+          <option name="timeStamp" value="19" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CobrosController.php</url>
+          <line>208</line>
+          <option name="timeStamp" value="21" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CobrosController.php</url>
+          <line>648</line>
+          <option name="timeStamp" value="22" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/ClientesController.php</url>
+          <line>56</line>
+          <option name="timeStamp" value="23" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/view/cobros/pagos.php</url>
+          <line>38</line>
+          <option name="timeStamp" value="28" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/AdminController.php</url>
+          <line>29</line>
+          <option name="timeStamp" value="29" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CajaController.php</url>
+          <line>335</line>
+          <option name="timeStamp" value="30" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CajaController.php</url>
+          <line>306</line>
+          <option name="timeStamp" value="32" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/PrestamosController.php</url>
+          <line>456</line>
+          <option name="timeStamp" value="36" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/VentasController.php</url>
+          <line>102</line>
+          <option name="timeStamp" value="38" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/VentasController.php</url>
+          <line>66</line>
+          <option name="timeStamp" value="40" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/VentasController.php</url>
+          <line>160</line>
+          <option name="timeStamp" value="41" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/PrestamosController.php</url>
+          <line>702</line>
+          <option name="timeStamp" value="42" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/ClientesController.php</url>
+          <line>137</line>
+          <option name="timeStamp" value="43" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/ClientesController.php</url>
+          <line>196</line>
+          <option name="timeStamp" value="44" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/ClientesController.php</url>
+          <line>94</line>
+          <option name="timeStamp" value="45" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CobrosController.php</url>
+          <line>170</line>
+          <option name="timeStamp" value="47" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/view/cobros/pagar.php</url>
+          <line>67</line>
+          <option name="timeStamp" value="49" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/view/cobros/pagar.php</url>
+          <line>70</line>
+          <option name="timeStamp" value="51" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="php">
+          <url>file://$PROJECT_DIR$/app/controllers/CobrosController.php</url>
+          <line>659</line>
+          <option name="timeStamp" value="52" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>

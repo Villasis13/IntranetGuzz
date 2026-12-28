@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de Clientes</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#9aa3b2;
+    --user:#e8f0fe; --user-b:#2f6fdb;
+    --sys:#efe9fb; --sys-b:#7048c8;
+    --ask:#fff4d6; --ask-b:#d39b00;
+    --stop:#fde8e8; --stop-b:#d33a3a;
+    --ok:#e5f6ec; --ok-b:#1f9d55;
+    --warn:#fff0e0; --warn-b:#e07a10;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:22px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+  section{background:var(--card);border:1px solid #e3e6eb;border-radius:14px;padding:24px 22px;margin:22px 0}
+  .sec-num{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  nav.toc a{background:var(--card);border:1px solid #d9dde3;border-radius:999px;padding:6px 14px;color:var(--ink);text-decoration:none;font-size:14px}
+  nav.toc a:hover{border-color:var(--user-b)}
+
+  .flow{margin-top:18px}
+  .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:center}
+  .main{display:flex;justify-content:center}
+  .side{display:flex;align-items:center;gap:10px}
+  .node{position:relative;width:100%;max-width:420px;border:2px solid;border-radius:10px;padding:12px 16px;background:#fff}
+  .node .who{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
+  .node .n{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .node small{display:block;color:var(--muted);margin-top:4px;font-size:13.5px}
+  .node ul{margin:6px 0 0 18px;padding:0;font-size:14.5px}
+  .node.start{background:var(--ok);border-color:var(--ok-b);border-radius:999px;text-align:center;font-weight:600}
+  .node.user{background:var(--user);border-color:var(--user-b)} .node.user .who{color:var(--user-b)}
+  .node.sys{background:var(--sys);border-color:var(--sys-b)} .node.sys .who{color:var(--sys-b)}
+  .node.stop{background:var(--stop);border-color:var(--stop-b);max-width:340px;font-size:14.5px} .node.stop .who{color:var(--stop-b)}
+  .node.warn{background:var(--warn);border-color:var(--warn-b);max-width:340px;font-size:14.5px} .node.warn .who{color:var(--warn-b)}
+  .node.good{background:var(--ok);border-color:var(--ok-b);max-width:340px;font-size:14.5px} .node.good .who{color:var(--ok-b)}
+  .ask{position:relative;width:100%;max-width:420px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;
+       padding:14px 64px;font-weight:600;background:var(--ask-b);
+       clip-path:polygon(14% 0,86% 0,100% 50%,86% 100%,14% 100%,0 50%)}
+  .ask::before{content:"";position:absolute;inset:2px;background:var(--ask);clip-path:inherit;z-index:0}
+  .ask span{position:relative;z-index:1}
+  .ask em{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9a7000;margin-bottom:2px}
+  .ask-wrap{position:relative;width:100%;max-width:420px}
+  .ask-wrap .n{position:absolute;left:-2px;top:-10px;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  .branch{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+  .branch::after{content:"";width:34px;border-top:2px dashed var(--stop-b)}
+  .branch.no{color:var(--stop-b)}
+  .branch.w{color:var(--warn-b)} .branch.w::after{border-color:var(--warn-b)}
+  .branch.g{color:var(--ok-b)} .branch.g::after{border-color:var(--ok-b)}
+  .arrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+  .arrow > div{display:flex;flex-direction:column;align-items:center}
+  .arrow .ln{width:2px;height:26px;background:var(--line)}
+  .arrow .hd{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--line)}
+  .arrow .lbl{font-size:12.5px;font-weight:700;color:var(--ok-b);background:var(--card);padding:0 6px;margin:2px 0}
+  .tip{margin-top:10px;font-size:14px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid #e3e6eb;border-radius:10px;padding:14px;background:#fbfbfc}
+  .card h3{margin:0 0 4px;font-size:16px}
+  .card p{margin:0;font-size:14.5px;color:var(--muted)}
+  .card .big{font-size:22px;font-weight:700;color:var(--ink)}
+  .card.c-ok{border-left:5px solid var(--ok-b)}
+  .card.c-warn{border-left:5px solid var(--warn-b)}
+  .card.c-stop{border-left:5px solid var(--stop-b)}
+  .card.c-user{border-left:5px solid var(--user-b)}
+  .card.c-sys{border-left:5px solid var(--sys-b)}
+  .card.c-gold{border-left:5px solid #C9A227}
+
+  table.ex{border-collapse:collapse;width:100%;max-width:640px;margin-top:10px;font-size:14.5px}
+  table.ex td,table.ex th{border:1px solid #e3e6eb;padding:7px 10px;text-align:left}
+  table.ex th{background:#f2f4f7}
+  table.ex td.r{text-align:right;font-variant-numeric:tabular-nums}
+  table.ex tr.hl td{background:var(--warn)}
+  table.ex tr.ok td{background:var(--ok)}
+  dl.gl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 16px;margin:12px 0 0}
+  dl.gl dt{font-weight:700}
+  dl.gl dd{margin:0;color:var(--muted)}
+  .note{border-left:4px solid var(--user-b);background:var(--user);padding:10px 14px;border-radius:6px;font-size:14.5px;margin-top:14px}
+  .badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700;color:#fff}
+
+  @media (max-width:720px){
+    .step,.arrow{grid-template-columns:1fr}
+    .arrow > div:nth-child(2){display:none}
+    .side{margin:10px 0 0 22px}
+    .ask{padding:14px 48px}
+    dl.gl{grid-template-columns:1fr}
+    dl.gl dd{margin-bottom:8px}
+  }
+  @media print{
+    body{background:#fff} section{break-inside:avoid-page;border-color:#ccc} nav.toc{display:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>¿Cómo se manejan los clientes?</h1>
+  <p class="lead">Todo empieza con el cliente: para prestarle, cobrarle o venderle algo, primero debe estar registrado. Esta guía explica cómo se registra, qué es su línea de crédito, cómo se le asigna un garante y cuándo se le marca como moroso.</p>
+
+  <nav class="toc">
+    <a href="#registro">1. Registrar un cliente</a>
+    <a href="#lista">2. La lista de clientes</a>
+    <a href="#linea">3. La línea de crédito</a>
+    <a href="#garantes">4. Garantes</a>
+    <a href="#moroso">5. Marcar como moroso</a>
+    <a href="#historial">6. Historial del cliente</a>
+    <a href="#palabras">7. Palabras clave</a>
+  </nav>
+
+  <!-- ===================== 1. REGISTRO ===================== -->
+  <section id="registro">
+    <span class="sec-num">PARTE 1</span>
+    <h2>Registrar un cliente nuevo</h2>
+    <p class="lead">Se hace en el menú <b>Clientes → Nuevo cliente</b>. También se llega aquí con el botón “Nuevo cliente” de la pantalla de préstamos.</p>
+    <div class="flow">
+      <div class="step"><div class="main"><div class="node start">INICIO: llega una persona nueva</div></div><div></div></div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>Llena los datos del cliente:
+          <ul>
+            <li><b>Obligatorios:</b> DNI, nombres, apellido paterno, apellido materno, al menos una dirección y celular.</li>
+            <li><b>Opcionales:</b> fecha de nacimiento, lugar de trabajo, segundo celular, correo, n° de tarjeta e información adicional.</li>
+          </ul>
+          <small>Se pueden registrar varias direcciones, cada una con su referencia.</small></div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">2</span><span class="who">Persona que atiende</span>Adjunta <b>documentos y fotos</b> (opcional): DNI, recibo de luz, foto personal u otro.
+          <small>Se aceptan imágenes, PDF y Word de hasta 10 MB.</small></div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">3</span><div class="ask"><span><em>Pregunta</em>¿Ya existe un cliente con ese DNI?</span></div></div></div>
+        <div class="side"><span class="branch no">SÍ</span><div class="node stop"><span class="who">Se detiene</span><b>“El DNI ya se encuentra registrado.”</b> No se puede registrar dos veces a la misma persona. Se busca al cliente existente.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">NO</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">4</span><span class="who">Sistema</span>Guarda al cliente como <b>Activo</b>, con <b>línea de crédito S/ 0</b>, y guarda sus documentos.
+          <small>Si algún archivo no es válido (formato o tamaño), avisa cuál no se guardó.</small></div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">5</span><span class="who">Persona autorizada</span>Le asigna una <b>línea de crédito</b> (ver Parte 3). Sin esto, el cliente no puede recibir un préstamo.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+
+      <div class="step"><div class="main"><div class="node start">FIN: el cliente ya puede pedir un préstamo</div></div><div></div></div>
+    </div>
+    <div class="note"><b>Editar un cliente:</b> se puede cambiar cualquier dato con el botón <b>Editar</b>. Antes de guardar el cambio, el sistema guarda una copia de cómo estaban los datos, para tener registro de lo que se modificó.</div>
+  </section>
+
+  <!-- ===================== 2. LISTA ===================== -->
+  <section id="lista">
+    <span class="sec-num">PARTE 2</span>
+    <h2>La lista de clientes: cómo leerla</h2>
+    <p class="lead">En el menú <b>Clientes</b> aparecen todos los clientes. El color de la fila indica su situación:</p>
+    <div class="grid">
+      <div class="card c-ok"><h3>Fila normal</h3><p>Cliente <b>Activo</b> y al día con sus pagos.</p></div>
+      <div class="card c-warn"><h3>Fila ámbar</h3><p>Tiene <b>pagos atrasados</b>. Es solo una alerta: <b>no</b> significa que sea moroso.</p></div>
+      <div class="card c-stop"><h3>Fila roja</h3><p>Cliente marcado como <b>Moroso</b> por una persona, después de revisar su historial.</p></div>
+      <div class="card c-sys"><h3>Etiqueta “En recuperación”</h3><p>Tiene un préstamo que pasó a recuperación (se cobra por acuerdo y abonos).</p></div>
+    </div>
+    <p class="tip">Cada cliente tiene estos botones: <b>Editar</b>, <b>Historial</b>, <b>Garantes</b> y <b>Marcar moroso</b> (o <b>Activar</b>, si ya es moroso).</p>
+  </section>
+
+  <!-- ===================== 3. LÍNEA DE CRÉDITO ===================== -->
+  <section id="linea">
+    <span class="sec-num">PARTE 3</span>
+    <h2>La línea de crédito: cuánto se le puede prestar</h2>
+    <p class="lead">Es el <b>máximo de dinero</b> que se le puede prestar a un cliente. Funciona como un cupo: baja cuando recibe un préstamo y vuelve cuando lo paga.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">1</span><span class="who">Sistema</span>Todo cliente nuevo empieza con <b>S/ 0</b>.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">2</span><span class="who">Persona autorizada</span>Desde la ficha del cliente, elige <b>aumentar</b>, <b>disminuir</b> o <b>corregir</b> la línea. Escribe el monto, el <b>motivo</b> y la <b>clave de autorización</b>.</div></div>
+        <div class="side"><span class="branch no">CLAVE MAL</span><div class="node stop"><span class="who">Se detiene</span>Sin la clave correcta no se cambia nada. Tampoco se permite que la línea quede en negativo.</div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">3</span><span class="who">Sistema</span>Cuando se le da un préstamo, <b>resta</b> el monto prestado de su línea.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">4</span><span class="who">Sistema</span>Cuando el cliente <b>termina de pagar</b> o el préstamo se <b>anula</b>, le <b>devuelve</b> la línea automáticamente.</div></div><div></div>
+      </div>
+    </div>
+    <table class="ex" style="margin-top:18px">
+      <tr><th>Qué pasó</th><th>Cambio</th><th>Línea de crédito</th></tr>
+      <tr><td>Cliente nuevo</td><td class="r">—</td><td class="r">S/ 0</td></tr>
+      <tr><td>Se le aumenta la línea</td><td class="r">+ S/ 3,000</td><td class="r">S/ 3,000</td></tr>
+      <tr><td>Recibe un préstamo</td><td class="r">− S/ 1,000</td><td class="r">S/ 2,000</td></tr>
+      <tr class="ok"><td>Termina de pagar ese préstamo</td><td class="r">+ S/ 1,000</td><td class="r">S/ 3,000</td></tr>
+    </table>
+    <p class="tip">Cada cambio (incremento, disminución, corrección o devolución automática) queda en el historial del cliente con quién lo hizo y cuándo.</p>
+  </section>
+
+  <!-- ===================== 4. GARANTES ===================== -->
+  <section id="garantes">
+    <span class="sec-num">PARTE 4</span>
+    <h2>Garantes de un cliente</h2>
+    <p class="lead">Un <b>garante</b> es otra persona que respalda al cliente: si el cliente no paga, se le puede exigir a él. El garante también debe estar <b>registrado como cliente</b>.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>En la lista de clientes presiona <b>Garantes</b>, escribe el <b>DNI del garante</b> y presiona <b>Buscar</b>.</div></div>
+        <div class="side"><span class="branch no">NO EXISTE</span><div class="node stop"><span class="who">Hay que registrarlo</span>Si no aparece, primero se registra al garante como cliente (Parte 1).</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">ENCONTRADO</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">2</span><div class="ask"><span><em>Pregunta</em>¿Es una persona distinta al cliente?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span><b>“Uno mismo no puede ser garante.”</b></div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">3</span><div class="ask"><span><em>Pregunta</em>¿Es un garante nuevo para este cliente?</span></div></div></div>
+        <div class="side"><span class="branch no">NO</span><div class="node stop"><span class="who">Se detiene</span><b>“Ese garante ya está registrado para este cliente.”</b></div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">4</span><span class="who">Sistema</span>Guarda la relación y la muestra en la lista de garantes del cliente.</div></div><div></div>
+      </div>
+    </div>
+    <p class="tip">Al registrar un préstamo también se elige un garante (opcional). Si esa persona ya respalda otro préstamo, el sistema avisa, pero se puede continuar.</p>
+  </section>
+
+  <!-- ===================== 5. MOROSO ===================== -->
+  <section id="moroso">
+    <span class="sec-num">PARTE 5</span>
+    <h2>Marcar a un cliente como moroso</h2>
+    <p class="lead">Un <b>moroso</b> es un cliente que no cumple con sus pagos. El sistema <b>no</b> lo marca solo: lo decide una persona después de revisar su historial.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">1</span><span class="who">Persona que atiende</span>En la lista de clientes presiona <b>Marcar moroso</b> (botón rojo).</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">2</span><span class="who">Sistema</span>Muestra un <b>resumen de cómo ha pagado</b> el cliente: cuántos préstamos tuvo, cuántos pagó, cuántos están en recuperación y si tiene cuotas atrasadas.
+          <small>Un solo atraso no es motivo suficiente para marcarlo moroso.</small></div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="ask-wrap"><span class="n">3</span><div class="ask"><span><em>Pregunta</em>¿Se confirma que es moroso?</span></div></div></div>
+        <div class="side"><span class="branch g">NO</span><div class="node good"><span class="who">No cambia nada</span>Se cierra la ventana y el cliente sigue Activo.</div></div>
+      </div>
+      <div class="arrow"><div><span class="lbl">SÍ</span><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node user"><span class="n">4</span><span class="who">Persona que atiende</span>Escribe el <b>motivo</b> y guarda.</div></div><div></div>
+      </div>
+      <div class="arrow"><div><span class="ln"></span><span class="hd"></span></div><div></div></div>
+      <div class="step">
+        <div class="main"><div class="node sys"><span class="n">5</span><span class="who">Sistema</span>El cliente pasa a <b>Moroso</b> (fila roja) y el motivo queda en su historial.</div></div><div></div>
+      </div>
+    </div>
+    <div class="note"><b>Volver a activarlo:</b> si el cliente regulariza su situación, se presiona <b>Activar</b> y se confirma. Vuelve a estar Activo.</div>
+  </section>
+
+  <!-- ===================== 6. HISTORIAL ===================== -->
+  <section id="historial">
+    <span class="sec-num">PARTE 6</span>
+    <h2>El historial del cliente</h2>
+    <p class="lead">Con el botón <b>Historial</b> se ve todo sobre el cliente en una sola pantalla:</p>
+    <div class="grid">
+      <div class="card c-user"><h3>Sus préstamos</h3><p>Todos sus préstamos con su estado: <b>Activo</b>, <b>Cancelado</b>, <b>P. Antiguo</b> (en recuperación) o <b>Anulado</b>. Desde aquí se puede ir a <b>Pagar</b>.</p></div>
+      <div class="card c-stop"><h3>Motivos de moroso</h3><p>Cada vez que se le marcó como moroso y por qué.</p></div>
+      <div class="card c-sys"><h3>Línea de crédito</h3><p>Todos los cambios de su línea: incrementos, disminuciones, correcciones y devoluciones automáticas.</p></div>
+      <div class="card c-ok"><h3>Sus documentos</h3><p>DNI, recibos y fotos adjuntados, para verlos o descargarlos.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 7. GLOSARIO ===================== -->
+  <section id="palabras">
+    <span class="sec-num">PARTE 7</span>
+    <h2>Palabras clave</h2>
+    <dl class="gl">
+      <dt>Cliente activo</dt><dd>Cliente en situación normal.</dd>
+      <dt>Moroso</dt><dd>Cliente que no cumple sus pagos. Lo marca una persona, con un motivo.</dd>
+      <dt>Pagos atrasados</dt><dd>Tiene alguna cuota vencida. Es una alerta, no es lo mismo que moroso.</dd>
+      <dt>Línea de crédito</dt><dd>Máximo de dinero que se le puede prestar. Baja al prestarle y vuelve cuando paga todo.</dd>
+      <dt>Garante</dt><dd>Otra persona que respalda al cliente. También debe estar registrada como cliente.</dd>
+      <dt>Clave de autorización</dt><dd>Contraseña que solo tienen los responsables, necesaria para cambiar la línea de crédito.</dd>
+    </dl>
+  </section>
+
+</div>
+</body>
+</html>

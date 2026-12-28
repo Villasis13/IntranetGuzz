@@ -50,9 +50,9 @@
                 <div class="col-sm-6 col-xl-3">
                     <div class="card shadow-sm h-100" style="border-left: 4px solid #4e73df;">
                         <div class="card-body py-3">
-                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Capital Pendiente Actual</div>
-                            <div class="h5 fw-bold mb-0">S/ <?= number_format($capital_pendiente, 2) ?></div>
-                            <div class="text-xs text-muted mt-1">Capital antes de amortizar</div>
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Deuda Actual</div>
+                            <div class="h5 fw-bold mb-0">S/ <?= number_format($saldo_total_pendiente, 2) ?></div>
+                            <div class="text-xs text-muted mt-1">Capital S/ <?= number_format($capital_pendiente, 2) ?> + interés S/ <?= number_format($interes_pendiente, 2) ?></div>
                         </div>
                     </div>
                 </div>
@@ -61,7 +61,7 @@
                         <div class="card-body py-3">
                             <div class="text-xs fw-bold text-uppercase mb-1" style="color:#f6a821;">Monto a Amortizar</div>
                             <div class="h5 fw-bold mb-0" id="card_monto_amortizar">S/ 0.00</div>
-                            <div class="text-xs text-muted mt-1">Monto ingresado para amortización</div>
+                            <div class="text-xs text-muted mt-1" id="card_reparto_amortizar">Primero cubre el interés, luego el capital</div>
                         </div>
                     </div>
                 </div>
@@ -70,7 +70,7 @@
                         <div class="card-body py-3">
                             <div class="text-xs fw-bold text-success text-uppercase mb-1">Capital Pendiente Después</div>
                             <div class="h5 fw-bold mb-0" id="card_capital_despues">S/ <?= number_format($capital_pendiente, 2) ?></div>
-                            <div class="text-xs text-muted mt-1">Capital restante luego de amortizar</div>
+                            <div class="text-xs text-muted mt-1">Nuevo capital sobre el que se cobra el interés</div>
                         </div>
                     </div>
                 </div>
@@ -79,7 +79,7 @@
                         <div class="card-body py-3">
                             <div class="text-xs fw-bold text-danger text-uppercase mb-1">Saldo Total Después</div>
                             <div class="h5 fw-bold mb-0" id="saldo_resultante_preview">S/ <?= number_format($saldo_total_pendiente, 2) ?></div>
-                            <div class="text-xs text-muted mt-1">Capital restante + interés actualizado</div>
+                            <div class="text-xs text-muted mt-1" id="saldo_resultante_nota">Lo que queda por pagar al vencimiento</div>
                         </div>
                     </div>
                 </div>
@@ -191,6 +191,12 @@
                                 <label>Nombre del Titular</label>
                             </div>
                         </div>
+                    <div class="col-12">
+                        <label class="pagar-form-label"><i class="fa fa-paperclip me-1"></i> Captura / comprobante del pago</label>
+                        <input type="file" id="comprobante_pago" class="form-control" multiple
+                               accept="image/jpeg,image/png,image/webp,application/pdf">
+                        <small class="text-muted">Adjunte la captura de Yape / Plin o la constancia de la transferencia.</small>
+                    </div>
                     </div>
                 </div>
 
@@ -242,8 +248,8 @@
                         <div class="card-body p-0">
                             <ul class="list-group list-group-flush">
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <span class="text-muted">Capital Pendiente</span>
-                                    <span class="fw-bold text-dark">S/ <?= number_format($capital_pendiente, 2) ?></span>
+                                    <span class="text-muted">Deuda actual (capital + interés)</span>
+                                    <span class="fw-bold text-dark">S/ <?= number_format($saldo_total_pendiente, 2) ?></span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
                                     <strong class="text-dark">Monto a Amortizar</strong>
@@ -285,10 +291,11 @@
     </div>
 </div>
 
-<script src="<?= _SERVER_ . _JS_ ?>domain.js"></script>
-<script src="<?= _SERVER_ . _JS_ ?>prestamos.js"></script>
+<script src="<?= _SERVER_ . _JS_ ?>domain.js?v=<?= filemtime(_JS_ . 'domain.js') ?>"></script>
+<script src="<?= _SERVER_ . _JS_ ?>prestamos.js?v=<?= filemtime(_JS_ . 'prestamos.js') ?>"></script>
 <script>
 const CAPITAL_MAX = <?= $capital_pendiente ?>;
+const INTERES_PEND = <?= $interes_pendiente ?>;
 const SALDO_MAX   = <?= $saldo_total_pendiente ?>;
 const TASA        = <?= $tasa ?>;
 
@@ -302,8 +309,6 @@ function validar_amortizacion() {
 
     if (monto <= 0) {
         error = 'El monto debe ser mayor a S/ 0.00.';
-    } else if (monto > CAPITAL_MAX) {
-        error = 'Excede el capital pendiente (máx. S/ ' + CAPITAL_MAX.toFixed(2) + ').';
     } else if (monto > SALDO_MAX) {
         error = 'Excede el saldo total pendiente (máx. S/ ' + SALDO_MAX.toFixed(2) + ').';
     }
@@ -318,19 +323,31 @@ function validar_amortizacion() {
         $btn.prop('disabled', false);
     }
 
-    // Actualizar cards dinámicos
-    const nuevo_capital = Math.max(0, CAPITAL_MAX - monto);
-    const nuevo_saldo   = TASA > 0 ? nuevo_capital * (1 + TASA / 100) : nuevo_capital;
+    // Actualizar cards dinámicos: el monto cubre primero el interés pendiente y luego el capital
+    // (ej. debe 116 = 100 + 16 y amortiza 50 → nuevo capital 66, sin interés pendiente)
+    const monto_ok      = Math.max(0, Math.min(monto, SALDO_MAX));
+    const a_interes     = Math.min(monto_ok, INTERES_PEND);
+    const a_capital     = Math.max(0, monto_ok - a_interes);
+    const nuevo_capital = Math.max(0, CAPITAL_MAX - a_capital);
+    const nuevo_interes = Math.max(0, INTERES_PEND - a_interes);
+    const nuevo_saldo   = nuevo_capital + nuevo_interes;
+    const interes_sig   = nuevo_capital * TASA / 100;
     $('#card_monto_amortizar').text('S/ ' + (monto > 0 ? monto.toFixed(2) : '0.00'));
+    $('#card_reparto_amortizar').text(monto_ok > 0
+        ? 'S/ ' + a_interes.toFixed(2) + ' a interés y S/ ' + a_capital.toFixed(2) + ' a capital'
+        : 'Primero cubre el interés, luego el capital');
     $('#card_capital_despues').text('S/ ' + nuevo_capital.toFixed(2));
     $('#saldo_resultante_preview').text('S/ ' + nuevo_saldo.toFixed(2));
+    $('#saldo_resultante_nota').text(nuevo_capital > 0 && TASA > 0
+        ? 'Si no paga al vencimiento: +' + TASA + '% sobre S/ ' + nuevo_capital.toFixed(2) + ' = S/ ' + (nuevo_saldo + interes_sig).toFixed(2)
+        : 'Lo que queda por pagar al vencimiento');
 }
 
 function confirmar_amortizacion() {
     const monto = parseFloat($('#monto_pagar').val()) || 0;
 
     // Re-validar antes de enviar
-    if (monto <= 0 || monto > CAPITAL_MAX || monto > SALDO_MAX) {
+    if (monto <= 0 || monto > SALDO_MAX) {
         validar_amortizacion();
         return;
     }
@@ -347,7 +364,7 @@ function confirmar_amortizacion() {
     $.ajax({
         type: 'POST',
         url: urlweb + 'api/cobros/guardar_amortizacion',
-        data: {
+        data: crear_form_data({
             id_prestamo:        $('#id_prestamo').val(),
             monto_amortizar:    monto,
             pago_metodo:        metodo,
@@ -359,7 +376,9 @@ function confirmar_amortizacion() {
             banco_entidad:      $('#banco_entidad').val(),
             fecha_transferencia:$('#fecha_transferencia').val(),
             pago_observacion:   $('#pago_observacion').val(),
-        },
+        }, { 'comprobante_pago[]': '#comprobante_pago' }),
+        processData: false,
+        contentType: false,
         dataType: 'json',
         success: function(r) {
             switch (r.result.code) {
@@ -375,6 +394,7 @@ function confirmar_amortizacion() {
                 case 3:
                 case 4:
                 case 5:
+                case 8:
                     respuesta(r.result.message, 'error');
                     cambiar_estado_boton(boton, 'Confirmar Amortización', false);
                     break;

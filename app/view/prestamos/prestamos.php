@@ -1,3 +1,4 @@
+<?php require_once 'app/models/EtiquetasPrestamo.php'; ?>
 <style>
     .color-rojo {
         color: red !important;
@@ -48,6 +49,13 @@
     .bf-alerta { color: #dc3545 !important; }
     .bf-nd { color: #adb5bd; font-style: normal; font-weight: 500; }
     .bf-cuotas { margin-top: 3px; color: #6c757d; font-size: 10.5px; }
+
+    /* Filtro por tipo de préstamo */
+    .filtro-tipo .btn { font-weight: 600; }
+    .filtro-tipo .btn .badge { margin-left: 4px; }
+    .filtro-tipo .btn-tipo-diario.active   { background: #e3f2fd; border-color: #90caf9; color: #0d47a1; }
+    .filtro-tipo .btn-tipo-semanal.active  { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; }
+    .filtro-tipo .btn-tipo-mensual.active  { background: #fff8e1; border-color: #ffe082; color: #8d6e00; }
 </style>
 
 <div class="container-fluid">
@@ -70,6 +78,31 @@
 				</div>
 
 				<div class="card-body">
+					<?php require _VIEW_PATH_ . 'prestamos/avisos_recuperacion.php'; ?>
+					<?php
+					// Conteo de préstamos por tipo para el filtro
+					$conteo_tipos = ['Diario' => 0, 'Semanal' => 0, 'Mensual' => 0];
+					foreach ($prestamos_general as $p_cnt) {
+						if (isset($conteo_tipos[$p_cnt->prestamo_tipo_pago])) $conteo_tipos[$p_cnt->prestamo_tipo_pago]++;
+					}
+					?>
+					<div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px;">
+						<span class="font-weight-bold text-muted"><i class="fa fa-filter"></i> Tipo de préstamo:</span>
+						<div class="btn-group btn-group-sm filtro-tipo" role="group" id="filtro_tipo_prestamo">
+							<button type="button" class="btn btn-outline-secondary active" data-tipo="">
+								Todos <span class="badge badge-light"><?= count($prestamos_general) ?></span>
+							</button>
+							<button type="button" class="btn btn-outline-secondary btn-tipo-diario" data-tipo="Diario">
+								Diario <span class="badge badge-light"><?= $conteo_tipos['Diario'] ?></span>
+							</button>
+							<button type="button" class="btn btn-outline-secondary btn-tipo-semanal" data-tipo="Semanal">
+								Semanal <span class="badge badge-light"><?= $conteo_tipos['Semanal'] ?></span>
+							</button>
+							<button type="button" class="btn btn-outline-secondary btn-tipo-mensual" data-tipo="Mensual">
+								Mensual <span class="badge badge-light"><?= $conteo_tipos['Mensual'] ?></span>
+							</button>
+						</div>
+					</div>
 					<div class="table-responsive">
 						<table class="table table-hover table-bordered" id="dataTable">
 							<thead class="thead-light">
@@ -117,9 +150,10 @@
 								$clase_texto  = ($c->prestamo_estado == 3 || $c->prestamo_estado == 4) ? 'color-rojo' : '';
 								$clase_texto .= ($c->prestamo_estado == 5) ? ' fila-anulada' : '';
 								?>
-                                <tr class="text-center <?= $clase_texto ?>" style="<?= $color_fila ?>">
-									<td><?= $a  ?></td>
+                                <tr class="text-center <?= $clase_texto ?>" style="<?= $color_fila ?>" data-tipo="<?= htmlspecialchars($tipo_pago) ?>">
+									<td style="<?= EtiquetasPrestamo::borde($c) ?>"><?= $a  ?></td>
 									<td style="width:50px">
+                                        <?php $badges_c = EtiquetasPrestamo::badges($c); if ($badges_c): ?><?= $badges_c ?><br><?php endif; ?>
                                         <small>DNI: <b><?= $c->cliente_dni ?></b></small> <br>
 									    <small>Nombre: </small>
                                         <small><b>
@@ -276,9 +310,63 @@
 										}
 										?>
 
+                                        <?php
+                                        // Venta de la garantía: hay que habilitarla, y solo se vende si el cliente no está al día
+                                        $tiene_garantia = trim((string)$c->prestamo_garantia) !== '';
+                                        if ($tiene_garantia && $c->prestamo_estado != 5) {
+                                            if (!empty($c->prestamo_garantia_vendida)) { ?>
+                                                <div class="mt-1"><span class="badge bg-dark text-white"><i class="fa fa-tag"></i> Garantía vendida</span></div>
+                                            <?php } elseif (!$esta_cancelado) {
+                                                $habilitada = !empty($c->prestamo_garantia_venta_habilitada); ?>
+                                                <div class="form-check form-switch d-inline-block text-start mt-1" style="white-space:nowrap">
+                                                    <input class="form-check-input" type="checkbox" id="venta_g_<?= $c->id_prestamos ?>"
+                                                           <?= $habilitada ? 'checked' : '' ?>
+                                                           onchange="habilitar_venta_garantia(<?= $c->id_prestamos ?>, this)">
+                                                    <label class="form-check-label small" for="venta_g_<?= $c->id_prestamos ?>">Habilitar venta</label>
+                                                </div>
+                                                <?php if ($habilitada) { ?>
+                                                    <div>
+                                                        <?php if (!empty($c->garantia_en_mora)) { ?>
+                                                            <span class="badge bg-danger text-white">Se puede vender</span>
+                                                        <?php } else { ?>
+                                                            <span class="badge bg-secondary text-white" title="El cliente está al día con sus pagos">Cliente al día: no vendible</span>
+                                                        <?php } ?>
+                                                    </div>
+                                                <?php }
+                                            }
+                                        }
+
+                                        // Editar solo garantía / garante (no se permite en anulados)
+                                        if ($c->prestamo_estado != 5) {
+                                            $datos_edicion = array(
+                                                'id'          => (int)$c->id_prestamos,
+                                                'cliente'     => trim($c->cliente_nombre . ' ' . $c->cliente_apellido_paterno . ' ' . $c->cliente_apellido_materno),
+                                                'garante'     => $c->prestamo_garante,
+                                                'tipo'        => $c->prestamo_garantia_tipo,
+                                                'nombre'      => $c->prestamo_garantia_nombre,
+                                                'estado'      => $c->prestamo_garantia_estado,
+                                                'descripcion' => $c->prestamo_garantia_descripcion,
+                                                'valor_real'  => $c->prestamo_garantia_valor_real,
+                                                'valor_asig'  => $c->prestamo_garantia_valor_asignado,
+                                                'placa'       => $c->prestamo_garantia_placa,
+                                                'chasis'      => $c->prestamo_garantia_chasis,
+                                                'anho'        => $c->prestamo_garantia_anho,
+                                                'color'       => $c->prestamo_garantia_color,
+                                                'texto'       => $c->prestamo_garantia,
+                                            );
+                                            ?>
+                                            <br>
+                                            <a class="btn btn-sm btn-info text-white mt-1" style="cursor:pointer; white-space:nowrap"
+                                               data-toggle="modal" data-target="#editarGarantia"
+                                               data-prestamo="<?= htmlspecialchars(json_encode($datos_edicion), ENT_QUOTES, 'UTF-8') ?>"
+                                               onclick="abrir_editar_garantia(this)">
+                                                <i class="fa fa-pencil"></i> Editar garantía
+                                            </a>
+                                        <?php } ?>
+
                                         <br>
                                         <a class="text-white btn btn-sm btn-primary m-1" href="<?= _SERVER_ ?>Cobros/pagos/<?= $c->id_prestamos ?>" style="white-space:nowrap">
-                                            <i class="fa fa-eye"></i>Previsualización
+                                            <i class="fa fa-eye"></i> Estado de cuenta
                                         </a> <br>
 
                                         <a target="_blank" class="text-white btn btn-sm btn-danger" href="<?= _SERVER_ ?>Prestamos/generar_documento/<?= $c->id_prestamos ?>">
@@ -293,11 +381,150 @@
 							</tbody>
 						</table>
 					</div>
+					<div class="mt-2 small"><?= EtiquetasPrestamo::leyenda() ?></div>
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
 
-<script src="<?php echo _SERVER_ . _JS_;?>domain.js"></script>
-<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js"></script>
+<!-- Modal: editar solo garantía y garante -->
+<div class="modal fade" id="editarGarantia" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa fa-shield me-2"></i>Editar garantía / garante</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="eg_id_prestamos">
+                <input type="hidden" id="eg_forzar_garante" value="0">
+                <p class="mb-3 text-muted">Préstamo de: <b id="eg_cliente"></b>.
+                    <small class="d-block">Solo se modifican la garantía y el garante; montos, cuotas y fechas no cambian.</small>
+                </p>
+                <div id="eg_texto_anterior" class="alert alert-secondary py-2 small" style="display:none;"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="eg_garantia_tipo" class="form-label">Tipo de Garantía</label>
+                        <select class="form-control" id="eg_garantia_tipo" onchange="ajustar_campos_garantia_editar()">
+                            <option value="">Seleccionar</option>
+                            <option value="Vehículo">Vehículo</option>
+                            <option value="Electrodoméstico">Electrodoméstico</option>
+                            <option value="Equipo electrónico">Equipo electrónico</option>
+                            <option value="Joya">Joya</option>
+                            <option value="Herramienta / Maquinaria">Herramienta / Maquinaria</option>
+                            <option value="Mueble">Mueble</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="eg_garantia_nombre" class="form-label">Nombre del Bien</label>
+                        <input type="text" class="form-control" id="eg_garantia_nombre" maxlength="250">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="eg_garantia_estado" class="form-label">Estado del Bien</label>
+                        <select class="form-control" id="eg_garantia_estado">
+                            <option value="">Seleccionar</option>
+                            <option value="Nuevo">Nuevo</option>
+                            <option value="Bueno">Bueno</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Malo">Malo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label for="eg_garantia_descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="eg_garantia_descripcion" rows="2" maxlength="1000"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="eg_garantia_valor_real" class="form-label">Valor Real</label>
+                        <div class="input-group">
+                            <span class="input-group-text">S/</span>
+                            <input type="text" class="form-control" id="eg_garantia_valor_real" onkeyup="validar_numeros_decimales_dos(this.id)">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="eg_garantia_valor_asignado" class="form-label">Valor Asignado</label>
+                        <div class="input-group">
+                            <span class="input-group-text">S/</span>
+                            <input type="text" class="form-control" id="eg_garantia_valor_asignado" onkeyup="validar_numeros_decimales_dos(this.id)">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="eg_div_vehiculo" class="row g-3 mt-1" style="display:none;">
+                    <div class="col-md-3">
+                        <label for="eg_garantia_placa" class="form-label">Placa</label>
+                        <input type="text" class="form-control text-uppercase" id="eg_garantia_placa" maxlength="20">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="eg_garantia_chasis" class="form-label">N° de Chasis</label>
+                        <input type="text" class="form-control text-uppercase" id="eg_garantia_chasis" maxlength="50">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="eg_garantia_anho" class="form-label">Año</label>
+                        <input type="text" class="form-control" id="eg_garantia_anho" maxlength="4" onkeyup="validar_numeros(this.id)">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="eg_garantia_color" class="form-label">Color</label>
+                        <input type="text" class="form-control" id="eg_garantia_color" maxlength="50">
+                    </div>
+                </div>
+
+                <!-- Fotos ya registradas y nuevas fotos -->
+                <div class="row g-3 mt-2">
+                    <div class="col-md-12">
+                        <label class="form-label"><i class="fa fa-camera me-1"></i> Fotos del estado del bien</label>
+                        <div id="eg_fotos" class="d-flex flex-wrap" style="gap:8px;"></div>
+                        <input type="file" class="form-control mt-2" id="eg_garantia_fotos" multiple
+                               accept="image/jpeg,image/png,image/webp,application/pdf">
+                        <small class="text-muted">Las fotos nuevas se suben al guardar. JPG, PNG, WEBP o PDF, hasta 10 MB cada una.</small>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <label for="eg_prestamo_garante" class="form-label">Garante</label>
+                        <select class="form-control" id="eg_prestamo_garante" style="width:100%">
+                            <option value="">Sin garante</option>
+                            <?php foreach ($clientes_g as $g) { ?>
+                                <option value="<?= $g->id_cliente ?>"><?= htmlspecialchars($g->cliente_dni . ' ' . $g->cliente_nombre . ' ' . $g->cliente_apellido_paterno . ' ' . $g->cliente_apellido_materno) ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="eg_btn_guardar" onclick="guardar_editar_garantia()">
+                    <i class="fa fa-save me-1"></i> Guardar cambios
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="<?php echo _SERVER_ . _JS_;?>domain.js?v=<?= filemtime(_JS_ . 'domain.js') ?>"></script>
+<script src="<?php echo _SERVER_ . _JS_;?>prestamos.js?v=<?= filemtime(_JS_ . 'prestamos.js') ?>"></script>
+<script>
+    // Filtro por tipo de préstamo (Diario / Semanal / Mensual) sobre el DataTable.
+    // Se registra en "load" porque el footer recarga jQuery y DataTables después de esta vista.
+    window.addEventListener('load', function () {
+        var $j = window.jQuery;
+        if (!$j || !$j.fn.dataTable) return;
+        var tipoSeleccionado = '';
+
+        $j.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+            if (settings.nTable.id !== 'dataTable' || !tipoSeleccionado) return true;
+            var fila = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
+            return fila ? fila.getAttribute('data-tipo') === tipoSeleccionado : true;
+        });
+
+        $j('#filtro_tipo_prestamo').on('click', 'button', function () {
+            $j('#filtro_tipo_prestamo button').removeClass('active');
+            $j(this).addClass('active');
+            tipoSeleccionado = $j(this).data('tipo') || '';
+            $j('#dataTable').DataTable().draw();
+        });
+    });
+</script>

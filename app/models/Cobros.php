@@ -747,7 +747,8 @@ class Cobros
                 'estado_etiqueta'   => $etiqueta,
                 'esta_cancelado'    => $cancelado,
                 'esta_vencido'      => $vencido,
-                'esta_anulado'      => $anulado
+                'esta_anulado'      => $anulado,
+                'periodos'          => $this->periodos_credito($p, round($capital + $interes_monto, 2), $saldo)
             );
         } catch (Throwable $e){
             $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
@@ -793,6 +794,25 @@ class Cobros
     }
 
     /**
+     * Cuotas pendientes que ya recibieron un abono parcial: [id_pago_diario => total abonado].
+     */
+    public function abonos_cuotas_pendientes($id_prestamo){
+        try{
+            $sql = 'SELECT pd.id_pago_diario, SUM(p.pago_monto) AS abonado
+                    FROM pagos_diarios pd
+                    INNER JOIN pagos p ON p.id_pago_diario = pd.id_pago_diario
+                    WHERE pd.id_prestamos = ? AND pd.pago_diario_estado = 1
+                    GROUP BY pd.id_pago_diario';
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute([$id_prestamo]);
+            return $stm->fetchAll(PDO::FETCH_KEY_PAIR);
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+            return [];
+        }
+    }
+
+    /**
      * Cuotas PENDIENTES del préstamo cuyo id esté dentro de $ids.
      * Se usa para validar que cada cuota enviada desde la pantalla de pago
      * pertenezca realmente al préstamo y siga sin pagarse.
@@ -824,9 +844,14 @@ class Cobros
      */
     public function listar_pagos_x_mt($mt){
         try{
+            // abono_parcial: la fila no terminó de pagar su cuota (sigue pendiente o la completó un pago posterior)
             $sql = 'SELECT p.*,
                         pd.pago_diario_fecha AS fecha_cuota,
-                        pd.pago_diario_monto AS cuota_original
+                        pd.pago_diario_monto AS cuota_original,
+                        pd.pago_diario_estado AS cuota_estado,
+                        (pd.pago_diario_estado = 1 OR EXISTS(SELECT 1 FROM pagos p2
+                                                             WHERE p2.id_pago_diario = p.id_pago_diario
+                                                               AND p2.id_pago > p.id_pago)) AS abono_parcial
                     FROM pagos p
                     LEFT JOIN pagos_diarios pd ON p.id_pago_diario = pd.id_pago_diario
                     WHERE p.pago_mt = ?
@@ -855,6 +880,65 @@ class Cobros
         return round(floatval($stm->fetchColumn()), 2);
     }
 
+    /**
+     * Desglose del crédito por periodos cuando el plazo venció con saldo (hubo renovaciones).
+     * Periodo 1 = crédito original; cada renovación abre un periodo nuevo con el saldo que quedó
+     * más el interés aplicado y su propio cronograma. Sin renovaciones devuelve [].
+     * "Pagado" es lo que bajó la deuda dentro del periodo (pagos, abonos y descuentos).
+     */
+    public function periodos_credito($p, $total_original, $saldo_actual){
+        $renovaciones = $this->listar_renovaciones_x_prestamo($p->id_prestamos);
+        if (empty($renovaciones)) return [];
+
+        // Cronograma de cada periodo: cantidad de cuotas y monto de la cuota regular
+        // (la mayor: la última lleva el redondeo y las abonadas en parte quedan menores)
+        $stm = $this->pdo->prepare('SELECT id_prestamo_renovacion, COUNT(*) AS cuotas,
+                                           MIN(pago_diario_fecha) AS desde, MAX(pago_diario_fecha) AS hasta,
+                                           MAX(pago_diario_monto) AS cuota
+                                    FROM pagos_diarios WHERE id_prestamos = ?
+                                    GROUP BY id_prestamo_renovacion');
+        $stm->execute([$p->id_prestamos]);
+        $crono = [];
+        foreach ($stm->fetchAll() as $c) $crono[$c->id_prestamo_renovacion ?? 0] = $c;
+
+        $periodos = [];
+        $inicio   = $total_original;
+        $desde    = $p->prestamo_fecha_inicio ?: ($crono[0]->desde ?? null);
+        $c        = $crono[0] ?? null;
+        $interes  = null;
+        foreach ($renovaciones as $r) {
+            $periodos[] = (object)array(
+                'desde'   => $desde,
+                'hasta'   => $r->prestamo_renovacion_vencimiento,
+                'interes' => $interes,
+                'total'   => $inicio,
+                'cuotas'  => $c ? intval($c->cuotas) : null,
+                'cuota'   => $c ? floatval($c->cuota) : null,
+                'pagado'  => round($inicio - floatval($r->prestamo_renovacion_saldo_anterior), 2),
+                'saldo'   => round(floatval($r->prestamo_renovacion_saldo_anterior), 2),
+                'actual'  => false,
+            );
+            $interes = $r;
+            $inicio  = round(floatval($r->prestamo_renovacion_saldo_nuevo), 2);
+            $c       = $crono[$r->id_prestamo_renovacion] ?? null;
+            // El nuevo periodo empieza al día siguiente del vencimiento anterior
+            $desde   = date('Y-m-d', strtotime($r->prestamo_renovacion_vencimiento . ' +1 day'));
+        }
+        // Periodo vigente
+        $periodos[] = (object)array(
+            'desde'   => $desde,
+            'hasta'   => $c->hasta ?? end($renovaciones)->prestamo_renovacion_nuevo_vencimiento,
+            'interes' => $interes,
+            'total'   => $inicio,
+            'cuotas'  => $c ? intval($c->cuotas) : null,
+            'cuota'   => $c ? floatval($c->cuota) : null,
+            'pagado'  => round($inicio - max(0, $saldo_actual), 2),
+            'saldo'   => max(0, round($saldo_actual, 2)),
+            'actual'  => true,
+        );
+        return $periodos;
+    }
+
     public function listar_renovaciones_x_prestamo($id_prestamo){
         try{
             $stm = $this->pdo->prepare('SELECT * FROM prestamos_renovaciones WHERE id_prestamos = ? ORDER BY id_prestamo_renovacion');
@@ -867,12 +951,17 @@ class Cobros
     }
 
     // Fechas de un nuevo periodo, con la misma lógica de PrestamosController::guardar_prestamo
-    private function fechas_periodo($ultima_fecha, $tipo_pago, $num_cuotas, $incluir_domingos){
+    // $plazo_dias: plazo en días de los préstamos mensuales (NULL en los antiguos = 1 mes)
+    private function fechas_periodo($ultima_fecha, $tipo_pago, $num_cuotas, $incluir_domingos, $plazo_dias = null){
         $tipo = strtolower($tipo_pago);
         $f = new DateTime($ultima_fecha);
         $fechas = array();
         if ($tipo === 'semanal' || $tipo === 'mensual') {
-            $intervalo = new DateInterval($tipo === 'semanal' ? 'P7D' : 'P1M');
+            if ($tipo === 'semanal') {
+                $intervalo = new DateInterval('P7D');
+            } else {
+                $intervalo = new DateInterval((int)$plazo_dias > 0 ? 'P' . (int)$plazo_dias . 'D' : 'P1M');
+            }
             for ($i = 0; $i < $num_cuotas; $i++) {
                 $f->add($intervalo);
                 if ($f->format('w') == 0) $f->add(new DateInterval('P1D'));
@@ -918,7 +1007,121 @@ class Cobros
         } catch (Throwable $e){
             $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
         }
+        // Después del interés: los que llevan N meses sin pagar pasan solos a recuperación
+        $this->enviar_a_recuperacion_automatica($id_prestamo);
         return $aplicados;
+    }
+
+    // =====================================================================
+    // RECUPERACIÓN AUTOMÁTICA POR FALTA DE PAGO
+    // Un préstamo activo con saldo que lleva N meses (sistema_parametros.recuperacion_automatica_meses,
+    // 4 por defecto) sin ningún pago pasa solo a "En recuperación" (estado 3).
+    // Se cuenta desde el último pago; si nunca pagó, desde la emisión del préstamo.
+    // Solo si la deuda ya está vencida (cuota vencida sin pagar o plazo renovado por vencimiento):
+    // un préstamo al día que aún no llega a su primera cuota no se mueve.
+    // =====================================================================
+
+    const MESES_RECUPERACION_DEFECTO = 4;
+
+    public function meses_recuperacion_automatica(){
+        try{
+            $v = $this->pdo->query("SELECT sistema_parametro_valor FROM sistema_parametros
+                                    WHERE sistema_parametro_clave = 'recuperacion_automatica_meses'")->fetchColumn();
+            if ($v !== false && is_numeric($v)) return max(0, (int)$v);
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+        }
+        return self::MESES_RECUPERACION_DEFECTO;
+    }
+
+    // Fecha desde la que se cuenta la falta de pago (SQL): último pago o emisión del préstamo
+    const SQL_REFERENCIA_SIN_PAGO = 'GREATEST(DATE(p.prestamo_fecha_emision),
+            COALESCE((SELECT DATE(MAX(pg.pago_fecha)) FROM pagos pg WHERE pg.id_prestamo = p.id_prestamos), DATE(p.prestamo_fecha_emision)))';
+
+    // Deuda vencida (SQL): cuota pendiente con fecha pasada, o plazo ya renovado por vencimiento
+    const SQL_DEUDA_VENCIDA = '(EXISTS (SELECT 1 FROM pagos_diarios pd WHERE pd.id_prestamos = p.id_prestamos
+                                      AND pd.pago_diario_estado = 1 AND pd.pago_diario_fecha < ?)
+             OR EXISTS (SELECT 1 FROM pagos_diarios pd WHERE pd.id_prestamos = p.id_prestamos AND pd.pago_diario_estado = 2))';
+
+    // Pasa a recuperación los préstamos que cumplen la regla. Devuelve cuántos movió.
+    public function enviar_a_recuperacion_automatica($id_prestamo = null){
+        $movidos = 0;
+        try{
+            $meses = $this->meses_recuperacion_automatica();
+            if ($meses <= 0) return 0; // 0 = regla desactivada
+            $hoy    = date('Y-m-d');
+            $limite = date('Y-m-d', strtotime("-$meses months", strtotime($hoy)));
+            $sql = 'SELECT p.id_prestamos, ' . self::SQL_REFERENCIA_SIN_PAGO . ' AS referencia
+                    FROM prestamos p
+                    WHERE p.prestamo_estado = 1 AND p.prestamo_saldo_pagar > 0'
+                 . ($id_prestamo ? ' AND p.id_prestamos = ?' : '') . '
+                      AND ' . self::SQL_REFERENCIA_SIN_PAGO . ' <= ?
+                      AND ' . self::SQL_DEUDA_VENCIDA;
+            $stm = $this->pdo->prepare($sql);
+            $stm->execute($id_prestamo ? [(int)$id_prestamo, $limite, $hoy] : [$limite, $hoy]);
+            foreach ($stm->fetchAll() as $c) {
+                try{
+                    $this->pdo->beginTransaction();
+                    $upd = $this->pdo->prepare('UPDATE prestamos SET prestamo_estado = 3, prestamo_fecha_recuperacion = ?
+                                                WHERE id_prestamos = ? AND prestamo_estado = 1 AND prestamo_saldo_pagar > 0');
+                    $upd->execute([date('Y-m-d H:i:s'), $c->id_prestamos]);
+                    if ($upd->rowCount() > 0) {
+                        $this->registrar_movimiento($c->id_prestamos, 'recuperacion_automatica', 0, 0,
+                            'Enviado a recuperación automáticamente: ' . $meses . ' meses sin pagar (desde el '
+                            . date('d/m/Y', strtotime($c->referencia)) . ')');
+                        $movidos++;
+                    }
+                    $this->pdo->commit();
+                } catch (Throwable $e1){
+                    if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+                    $this->log->insertar($e1->getMessage(), get_class($this).'|'.__FUNCTION__);
+                }
+            }
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+        }
+        return $movidos;
+    }
+
+    // Aviso: préstamos activos que se acercan al límite (a partir de 1 mes antes) y los que
+    // pasaron solos a recuperación en los últimos $dias días.
+    public function avisos_recuperacion($dias = 7){
+        $r = array('por_pasar' => array(), 'enviados' => array(), 'meses' => $this->meses_recuperacion_automatica());
+        try{
+            $meses = $r['meses'];
+            if ($meses <= 0) return $r;
+            $hoy = date('Y-m-d');
+            // Desde (meses - 1) sin pagar ya se avisa
+            $aviso_desde = date('Y-m-d', strtotime('-' . max(0, $meses - 1) . ' months', strtotime($hoy)));
+            $stm = $this->pdo->prepare('SELECT p.id_prestamos, p.prestamo_saldo_pagar, c.id_cliente, c.cliente_dni,
+                        c.cliente_nombre, c.cliente_apellido_paterno, c.cliente_celular,
+                        ' . self::SQL_REFERENCIA_SIN_PAGO . ' AS referencia
+                    FROM prestamos p INNER JOIN clientes c ON c.id_cliente = p.id_cliente
+                    WHERE p.prestamo_estado = 1 AND p.prestamo_saldo_pagar > 0
+                      AND ' . self::SQL_REFERENCIA_SIN_PAGO . ' <= ?
+                      AND ' . self::SQL_DEUDA_VENCIDA . '
+                    ORDER BY referencia');
+            $stm->execute([$aviso_desde, $hoy]);
+            foreach ($stm->fetchAll() as $f) {
+                $f->fecha_recuperacion = date('Y-m-d', strtotime("+$meses months", strtotime($f->referencia)));
+                $f->dias_sin_pagar = (int)((strtotime($hoy) - strtotime($f->referencia)) / 86400);
+                $r['por_pasar'][] = $f;
+            }
+
+            $stm = $this->pdo->prepare('SELECT m.id_prestamos, m.prestamo_movimiento_fecha, m.prestamo_movimiento_descripcion,
+                        p.prestamo_saldo_pagar, p.prestamo_estado, c.id_cliente, c.cliente_dni, c.cliente_nombre,
+                        c.cliente_apellido_paterno, c.cliente_celular
+                    FROM prestamos_movimientos m
+                    INNER JOIN prestamos p ON p.id_prestamos = m.id_prestamos
+                    INNER JOIN clientes c ON c.id_cliente = p.id_cliente
+                    WHERE m.prestamo_movimiento_tipo = \'recuperacion_automatica\' AND m.prestamo_movimiento_fecha >= ?
+                    ORDER BY m.prestamo_movimiento_fecha DESC');
+            $stm->execute([date('Y-m-d 00:00:00', strtotime('-' . (int)$dias . ' days', strtotime($hoy)))]);
+            $r['enviados'] = $stm->fetchAll();
+        } catch (Throwable $e){
+            $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
+        }
+        return $r;
     }
 
     private function renovar_prestamo_vencido($id_prestamo, $hoy){
@@ -944,7 +1147,8 @@ class Cobros
                 $saldos = $this->registrar_movimiento($id_prestamo, 'interes_plazo_vencido', 0, $interes,
                     'Plazo vencido el ' . date('d/m/Y', strtotime($vencimiento)) . ': ' . floatval($tasa) . '% sobre capital pendiente S/ ' . number_format($capital, 2));
                 $saldo_nuevo = $saldos->saldo;
-                $fechas = $this->fechas_periodo($vencimiento, $p->prestamo_tipo_pago, $num_cuotas, $p->prestamo_domingo);
+                $fechas = $this->fechas_periodo($vencimiento, $p->prestamo_tipo_pago, $num_cuotas, $p->prestamo_domingo,
+                                                $p->prestamo_plazo_dias ?? null);
                 $nuevo_vencimiento = end($fechas);
 
                 $this->pdo->prepare('INSERT INTO prestamos_renovaciones (id_prestamos, prestamo_renovacion_vencimiento,
@@ -1059,6 +1263,7 @@ class Cobros
         'ajuste_amortizacion'   => 'Interés recalculado por amortización',
         'descuento'             => 'Descuento',
         'interes_plazo_vencido' => 'Interés por plazo vencido',
+        'recuperacion_automatica' => 'Enviado a recuperación (sin pagos)',
         'acuerdo'               => 'Acuerdo de recuperación',
         'abono_recuperacion'    => 'Abono de recuperación',
         'anulacion'             => 'Anulación del préstamo',
@@ -1086,6 +1291,15 @@ class Cobros
             $parte_interes = round($monto - $parte_capital, 2);
         }
         return array($parte_capital, $parte_interes);
+    }
+
+    // Reparte un monto cubriendo primero el interés pendiente y luego el capital (amortizaciones).
+    // $saldos: (object) capital, interes. Devuelve array(capital, interes).
+    public function repartir_interes_primero($saldos, $monto){
+        $monto   = max(0, round(floatval($monto), 2));
+        $interes = min($monto, round(floatval($saldos->interes), 2));
+        $capital = min(round($monto - $interes, 2), round(floatval($saldos->capital), 2));
+        return array(round($capital, 2), round($interes, 2));
     }
 
     // Aplica un movimiento a los saldos del préstamo (debe llamarse dentro de una transacción).

@@ -7,6 +7,10 @@ require 'app/models/Cobros.php';
 require 'app/models/Prestamos.php';
 require 'app/models/Builder.php';
 require 'app/models/Gastos.php';
+require_once 'app/models/Ventas.php';
+require_once 'app/models/Adjuntos.php';
+require_once 'app/models/PdfFirma.php';
+require_once 'app/models/DesgloseMetodos.php';
 
 require 'app/view/pdf/fpdf/fpdf.php';
 
@@ -25,6 +29,8 @@ class CajaController
     private $cobros;
     private $prestamos;
     private $gastos;
+    private $ventas;
+    private $adjuntos;
     public function __construct()
     {
         //Instancias especificas del controlador
@@ -41,6 +47,8 @@ class CajaController
         $this->builder = new Builder();
         $this->prestamos = new Prestamos();
         $this->gastos = new Gastos();
+        $this->ventas = new Ventas();
+        $this->adjuntos = new Adjuntos();
     }
     public function inicio(){
         try{
@@ -58,6 +66,7 @@ class CajaController
             $ingresos_manuales     = [];
             $anulaciones_prestamos = [];
             $gastos_empresa_caja   = [];
+            $ventas_caja           = [];
 
             // Asume el nombre del usuario logueado (Ajusta la variable de sesión según tu sistema)
             $usuario_actual = $_SESSION['n_usuario'] ?? 'Administrador';
@@ -83,6 +92,9 @@ class CajaController
 
                 // 6. Gastos de empresa pagados con dinero de esta caja (módulo Gastos)
                 $gastos_empresa_caja = $this->gastos->listar_gastos_caja($ultima_caja->id_caja);
+
+                // 7. Cobros de ventas desde la apertura
+                $ventas_caja = $this->ventas->listar_pagos_desde($fecha_caja);
             }
 
             require _VIEW_PATH_ . 'header.php';
@@ -395,6 +407,7 @@ class CajaController
             $ingresos_manuales     = [];
             $anulaciones_prestamos = [];
             $gastos_empresa_caja   = [];
+            $ventas_caja           = [];
 
             if($ultima_caja->estado_caja == 1){
                 $fecha_caja            = $this->caja->traer_fecha()->fecha_caja;
@@ -404,6 +417,7 @@ class CajaController
                 $ingresos_manuales     = $this->prestamos->listar_ingresos_manuales_desde($ultima_caja->id_caja);
                 $anulaciones_prestamos = $this->prestamos->listar_anulaciones_prestamos_desde($ultima_caja->id_caja);
                 $gastos_empresa_caja   = $this->gastos->listar_gastos_caja($ultima_caja->id_caja);
+                $ventas_caja           = $this->ventas->listar_pagos_desde($fecha_caja);
             }
 
             // Cálculos (idénticos a la vista) — usar ingreso_display para reflejar efectivo real
@@ -432,7 +446,13 @@ class CajaController
                 if (intval($ge->gasto_empresa_estado) === 1) $suma_gastos_empresa += $ge->gasto_empresa_monto;
             }
 
-            $total_ingresos = $suma_pagos + $suma_amortizaciones + $suma_ingresos_manuales;
+            $suma_ventas = 0;
+            foreach ((array)$ventas_caja as $vc) $suma_ventas += $vc->venta_pago_monto;
+
+            $arqueo = DesgloseMetodos::arqueo($ultima_caja->monto_apertura_caja, $suma_ingresos_manuales, $suma_gastos_empresa,
+                $pagos_caja, $amortizaciones_caja, $ventas_caja, $prestamos_caja);
+
+            $total_ingresos = $suma_pagos + $suma_amortizaciones + $suma_ventas + $arqueo['comisiones'] + $suma_ingresos_manuales;
             $total_egresos  = $suma_prestamos + $suma_gastos_empresa;
             $saldo_final    = $ultima_caja->monto_apertura_caja + $total_ingresos - $total_egresos;
 
@@ -449,7 +469,7 @@ class CajaController
             $pdf->SetFont('Arial', 'B', 13);
             $pdf->Cell(180, 7, 'ARQUEO DE CAJA', 0, 1, 'C');
             $pdf->SetFont('Arial', '', 9);
-            $pdf->Cell(180, 5, 'Inversiones y Multiservicios GUZZ E.I.R.L  -  RUC N 20600864255', 0, 1, 'C');
+            $pdf->Cell(180, 5, 'Inversiones y Multiservicios GUZZ', 0, 1, 'C');
             $pdf->Cell(180, 5, 'Calle Jose Olaya #324 - Tupac Amaru - Iquitos', 0, 1, 'C');
             $pdf->Ln(3);
 
@@ -538,13 +558,36 @@ class CajaController
             }
             $pdf->Ln(3);
 
+            // ── SECCIÓN: Cobros de Ventas ─────────────────────────────────────────
+            $pdf->SetFillColor(200, 200, 200);
+            $pdf->SetFont('Arial', 'B', 9);
+            $pdf->Cell(180, 6, 'Cobros de Ventas', 1, 1, 'L', true);
+            $pdf->SetFont('Arial', 'B', 8);
+            $pdf->Cell(32, 5, 'Fecha y Hora', 1, 0, 'C', true);
+            $pdf->Cell(50, 5, 'Cliente',      1, 0, 'C', true);
+            $pdf->Cell(46, 5, 'Producto',     1, 0, 'C', true);
+            $pdf->Cell(28, 5, 'Metodo',       1, 0, 'C', true);
+            $pdf->Cell(24, 5, 'Ingreso',      1, 1, 'C', true);
+            $pdf->SetFont('Arial', '', 8);
+            foreach ((array)$ventas_caja as $vc) {
+                $pdf->Cell(32, 5, date('d/m/Y H:i', strtotime($vc->venta_pago_fecha)), 1, 0, 'C');
+                $pdf->Cell(50, 5, mb_strimwidth($vc->cliente_nombre . ' ' . $vc->cliente_apellido_paterno, 0, 28, '...'), 1, 0, 'L');
+                $pdf->Cell(46, 5, mb_strimwidth((string)$vc->venta_producto, 0, 26, '...'), 1, 0, 'L');
+                $pdf->Cell(28, 5, $vc->metodo_pago_nombre ?? 'Sin registrar', 1, 0, 'C');
+                $pdf->Cell(24, 5, 'S/ ' . number_format($vc->venta_pago_monto, 2), 1, 1, 'R');
+            }
+            if (empty($ventas_caja)) {
+                $pdf->Cell(180, 5, 'No se han cobrado ventas en este turno.', 1, 1, 'C');
+            }
+            $pdf->Ln(3);
+
             // ── SECCIÓN 4: Préstamos ──────────────────────────────────────────────
             $pdf->SetFillColor(200, 200, 200);
             $pdf->SetFont('Arial', 'B', 9);
             $pdf->Cell(180, 6, 'Prestamos Otorgados', 1, 1, 'L', true);
 
-            // anchos: 28+20+60+42+15+15 = 180
-            $cw = ['f' => 28, 'h' => 20, 'cl' => 60, 't' => 42, 'i' => 15, 'e' => 15];
+            // anchos: 28+20+56+40+18+18 = 180
+            $cw = ['f' => 28, 'h' => 20, 'cl' => 56, 't' => 40, 'i' => 18, 'e' => 18];
             $lh = 5; // alto de línea base
 
             $pdf->SetFont('Arial', 'B', 8);
@@ -560,7 +603,10 @@ class CajaController
                 foreach ((array)$prestamos_caja as $prestamo) {
                     $es_anulado = (intval($prestamo->prestamo_estado) === 5);
                     // Separar [ANULADO] en línea propia para que no desborde
-                    $tipo_txt   = ($es_anulado ? "[ANULADO]\n" : '') . 'Prestamo ' . ucfirst($prestamo->prestamo_tipo_pago);
+                    $tipo_txt   = ($es_anulado ? "[ANULADO]\n" : '') . 'Prestamo ' . ucfirst($prestamo->prestamo_tipo_pago)
+                                . "\nSalio de: " . ($prestamo->metodo_pago_nombre ?? 'Sin registrar')
+                                . (!empty($prestamo->prestamo_desembolso_cuenta) ? "\n" . mb_strimwidth($prestamo->prestamo_desembolso_cuenta, 0, 24, '...') : '');
+                    $comision_txt = (!$es_anulado && $prestamo->prestamo_comision > 0) ? 'S/ ' . number_format($prestamo->prestamo_comision, 2) : '';
                     $monto_txt  = $es_anulado ? '(Anulado)' : 'S/ ' . number_format($prestamo->prestamo_monto, 2);
                     $tipo_lines = substr_count($tipo_txt, "\n") + 1;
                     $row_h      = $lh * $tipo_lines;
@@ -579,7 +625,7 @@ class CajaController
                     $pdf->MultiCell($cw['t'], $lh, $tipo_txt, 1, 'C', $fill);
 
                     $pdf->SetXY($x_tipo + $cw['t'], $y0);
-                    $pdf->Cell($cw['i'], $row_h, '',         1, 0, 'R', $fill);
+                    $pdf->Cell($cw['i'], $row_h, $comision_txt, 1, 0, 'R', $fill); // comisión Yape / Plin
                     $pdf->Cell($cw['e'], $row_h, $monto_txt, 1, 0, 'R', $fill);
 
                     $pdf->SetXY($x0, $y0 + $row_h);
@@ -673,8 +719,15 @@ class CajaController
 
             $pdf->SetFillColor(197, 224, 180);
             $pdf->SetFont('Arial', 'B', 11);
-            $pdf->Cell(130, 8, 'SALDO ACTUAL EN CAJA:', 1, 0, 'R', true);
+            $pdf->Cell(130, 8, 'SALDO ACTUAL EN CAJA (efectivo + digital):', 1, 0, 'R', true);
             $pdf->Cell(50,  8, 'S/ ' . number_format($saldo_final, 2), 1, 1, 'R', true);
+
+            // Efectivo y digital por separado: el dinero de Yape / Plin / transferencias no está en caja
+            if ($arqueo['comisiones'] > 0) {
+                $pdf->SetFont('Arial', 'I', 8);
+                $pdf->Cell(180, 5, 'Los ingresos incluyen S/ ' . number_format($arqueo['comisiones'], 2) . ' de comisiones Yape / Plin descontadas al entregar préstamos.', 0, 1, 'R');
+            }
+            DesgloseMetodos::pdf($pdf, $arqueo['ingresos'], 130, 50, $arqueo);
 
             if ($suma_anulaciones > 0) {
                 $pdf->SetFont('Arial', 'I', 7);
@@ -684,6 +737,8 @@ class CajaController
             $pdf->Ln(4);
             $pdf->SetFont('Arial', 'I', 8);
             $pdf->Cell(180, 5, $texto_emision, 0, 1, 'R');
+
+            PdfFirma::bloque($pdf, 180, 'Responsable del arqueo de caja');
 
             $pdf->Output('I', 'Arqueo_Caja_' . date('Ymd_His') . '.pdf');
 
