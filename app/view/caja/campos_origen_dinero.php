@@ -42,9 +42,12 @@
     </div>
     <?php if ($es_desembolso): ?>
         <div class="alert alert-info mt-3 mb-0 py-2" id="origen_comision" style="display:none;">
-            Comisión: <b>S/ <span id="origen_comision_monto">0.00</span></b> ·
-            El cliente recibe: <b>S/ <span id="origen_entrega_monto">0.00</span></b>
-            <br><small>La comisión queda como ingreso de la empresa. La deuda del cliente es por el monto completo.</small>
+            <div class="d-flex flex-wrap align-items-center" style="gap:8px;">
+                <label for="origen_comision_monto" class="mb-0">Comisión S/</label>
+                <input type="number" class="form-control form-control-sm" id="origen_comision_monto" min="0" step="0.01" style="width:100px;">
+                <span>El cliente recibe: <b>S/ <span id="origen_entrega_monto">0.00</span></b></span>
+            </div>
+            <small>Se sugiere la tarifa, pero puede cambiarla (0 = sin comisión). La comisión queda como ingreso de la empresa. La deuda del cliente es por el monto completo.</small>
         </div>
     <?php endif; ?>
 </div>

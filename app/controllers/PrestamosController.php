@@ -544,14 +544,18 @@ class PrestamosController
                 }
             }
 
-            // De dónde sale el dinero (método y cuenta) y comisión Yape / Plin, calculada en el servidor.
+            // De dónde sale el dinero (método y cuenta) y comisión Yape / Plin: la digitada, o la tarifa si no llega.
             // La comisión se descuenta de lo que recibe el cliente; la deuda es por el monto completo.
             $origen = $this->origen->leer($_POST, true);
             if (!$origen) {
                 echo json_encode(array("result" => array("code" => 11, "message" => 'Indique de dónde sale el dinero del préstamo', "id_p" => 0)));
                 return;
             }
-            $comision = $this->origen->comision($origen->nombre, $_POST['prestamo_monto'] ?? 0);
+            $comision = $this->origen->comision($origen->nombre, $_POST['prestamo_monto'] ?? 0, $_POST['origen_comision'] ?? null);
+            if ($comision === null) {
+                echo json_encode(array("result" => array("code" => 12, "message" => 'La comisión no es válida', "id_p" => 0)));
+                return;
+            }
             $monto_entregado = round((float)($_POST['prestamo_monto'] ?? 0) - $comision, 2);
 
             // ==========================================

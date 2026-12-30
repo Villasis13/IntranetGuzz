@@ -9,7 +9,7 @@
         --navy-600: #1a3a6b;
         --blue-500: #2e7fdb;
         --blue-300: #7eb8f7;
-        --sidebar-w: 260px;
+        --sidebar-w: 210px;
     }
 
     body { font-family: 'Inter', sans-serif; }
@@ -302,6 +302,51 @@
     .content-footer.footer {
         background: transparent !important;
         border-top: 1px solid #e2e8f0 !important;
+    }
+    /* ════════════════════════════════════════════════════════
+       MENÚ COMPACTO (solo escritorio; en celular se mantiene el tamaño táctil)
+       El ancho se cambia en --sidebar-w
+    ════════════════════════════════════════════════════════ */
+    @media (min-width: 1200px) {
+        .menu-vertical,
+        .menu-vertical .menu-block,
+        .menu-vertical .menu-inner > .menu-item,
+        .menu-vertical .menu-inner > .menu-header {
+            width: var(--sidebar-w);
+        }
+        .layout-menu-fixed:not(.layout-menu-collapsed) .layout-page,
+        .layout-menu-fixed-offcanvas:not(.layout-menu-collapsed) .layout-page {
+            padding-left: var(--sidebar-w);
+        }
+        .app-brand.demo { padding: 0 14px !important; }
+        .app-brand-link { gap: 10px !important; }
+        .app-brand-logo img { width: 30px !important; height: 30px !important; }
+        .menu-inner > .menu-item > .menu-link {
+            margin: 1px 8px !important;
+            padding: 7px 10px !important;
+        }
+        .menu-inner > .menu-item > .menu-link.menu-toggle { padding-right: 26px !important; }
+        .menu-vertical .menu-item .menu-toggle::after { right: 8px; }
+        .menu-inner > .menu-item > .menu-link > i {
+            width: 18px !important;
+            margin-right: 9px !important;
+            font-size: 1rem !important;
+            text-align: center;
+        }
+        .menu-vertical .menu-sub { padding-top: 2px; padding-bottom: 2px; }
+        .menu-vertical .menu-inner .menu-sub .menu-link {
+            margin: 0 8px;
+            padding: 6px 8px 6px 37px;
+        }
+        .menu-vertical .menu-sub > .menu-item > .menu-link::before { left: 17px; }
+        .menu-inner > .menu-item > .menu-link > div,
+        .menu-sub .menu-item .menu-link > div {
+            font-size: 12.5px !important;
+            line-height: 1.3;
+            white-space: normal; /* los nombres largos bajan de línea en vez de cortarse */
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
     }
 </style>
 

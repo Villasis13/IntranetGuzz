@@ -336,6 +336,7 @@ function guardar_prestamo() {
                 origen_metodo: origen.origen_metodo,
                 origen_cuenta: origen.origen_cuenta,
                 origen_operacion: origen.origen_operacion,
+                origen_comision: origen.origen_comision,
                 id_cliente: id_cliente,
                 prestamo_monto: prestamo_monto,
                 prestamo_interes: prestamo_interes,
@@ -419,6 +420,9 @@ function guardar_prestamo() {
                         break;
                     case 11:
                         respuesta('Indique de dónde sale el dinero del préstamo y la cuenta.', 'error');
+                        break;
+                    case 12:
+                        respuesta('La comisión no es válida: debe ser 0 o más, y menor al monto del préstamo.', 'error');
                         break;
                     default:
                         respuesta('¡Algo catastrofico ha ocurrido!', 'error');

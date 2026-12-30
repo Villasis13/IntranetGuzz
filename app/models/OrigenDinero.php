@@ -65,10 +65,19 @@ class OrigenDinero
         return $t;
     }
 
-    /** Comisión por entregar $monto con ese método. Debe coincidir con js/origen_dinero.js. */
-    public function comision($metodo_nombre, $monto)
+    /**
+     * Comisión por entregar $monto con ese método. La tarifa debe coincidir con js/origen_dinero.js.
+     * @param mixed $manual comisión digitada por el usuario (0 = sin comisión); vacía = se aplica la tarifa
+     * @return float|null null si la comisión digitada no es válida (negativa, o no menor al monto)
+     */
+    public function comision($metodo_nombre, $monto, $manual = null)
     {
         if (!in_array(mb_strtolower(trim((string)$metodo_nombre), 'UTF-8'), self::CON_COMISION, true)) return 0.0;
+        if ($manual !== null && trim((string)$manual) !== '') {
+            if (!is_numeric($manual)) return null;
+            $manual = round(floatval($manual), 2);
+            return $manual >= 0 && $manual < floatval($monto) ? $manual : null;
+        }
         $t = $this->tarifas();
         return floatval($monto) > $t['tope'] ? $t['sobre_tope'] : $t['hasta_tope'];
     }

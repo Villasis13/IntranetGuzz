@@ -258,6 +258,8 @@ class Cobros
             //   fecha_fin_prestamo  = última cuota programada (fecha final real)
             //   proxima_cuota_*     = cuota pendiente más antigua
             //   cuotas_pendientes   = cuántas quedan por cobrar
+            //   ultimo_pago_*       = último día en que pagó y cuánto pagó ese día
+            //   cuota_pagada_hoy    = hoy terminó de pagar al menos una cuota
             $sql = 'SELECT p.*, c.*,
                     (SELECT MAX(pd.pago_diario_fecha) FROM pagos_diarios pd
                         WHERE pd.id_prestamos = p.id_prestamos) AS fecha_fin_prestamo,
@@ -267,7 +269,17 @@ class Cobros
                         WHERE pd.id_prestamos = p.id_prestamos AND pd.pago_diario_estado = 1
                         ORDER BY pd.pago_diario_fecha ASC, pd.id_pago_diario ASC LIMIT 1) AS proxima_cuota_monto,
                     (SELECT COUNT(*) FROM pagos_diarios pd
-                        WHERE pd.id_prestamos = p.id_prestamos AND pd.pago_diario_estado = 1) AS cuotas_pendientes
+                        WHERE pd.id_prestamos = p.id_prestamos AND pd.pago_diario_estado = 1) AS cuotas_pendientes,
+                    (SELECT MAX(pg.pago_fecha) FROM pagos pg
+                        WHERE pg.id_prestamo = p.id_prestamos AND pg.pago_estado = 1) AS ultimo_pago_fecha,
+                    (SELECT SUM(pg.pago_monto) FROM pagos pg
+                        WHERE pg.id_prestamo = p.id_prestamos AND pg.pago_estado = 1
+                          AND DATE(pg.pago_fecha) = (SELECT DATE(MAX(pg2.pago_fecha)) FROM pagos pg2
+                              WHERE pg2.id_prestamo = p.id_prestamos AND pg2.pago_estado = 1)) AS ultimo_pago_monto,
+                    EXISTS (SELECT 1 FROM pagos pg
+                        INNER JOIN pagos_diarios pd ON pd.id_pago_diario = pg.id_pago_diario
+                        WHERE pg.id_prestamo = p.id_prestamos AND pg.pago_estado = 1
+                          AND pd.pago_diario_estado = 0 AND DATE(pg.pago_fecha) = ?) AS cuota_pagada_hoy
                FROM prestamos p
                INNER JOIN clientes c ON p.id_cliente = c.id_cliente
               where  p.prestamo_estado = 1
@@ -278,12 +290,28 @@ class Cobros
                 )
                ORDER BY p.prestamo_prox_cobro ASC';
             $stm = $this->pdo->prepare($sql);
-            $stm->execute();
+            $stm->execute([date('Y-m-d')]);
             return $stm->fetchAll();
         } catch (Throwable $e){
             $this->log->insertar($e->getMessage(), get_class($this).'|'.__FUNCTION__);
             return [];
         }
+    }
+
+    /** Días de anticipación con que una cuota entra a "Próximos Cobros". */
+    const DIAS_PROXIMO_COBRO = 2;
+
+    /**
+     * true = el préstamo está al día y no hay nada que cobrarle por ahora: su próxima cuota es futura y
+     * faltan más de DIAS_PROXIMO_COBRO días, o ya pagó una cuota hoy (p. ej. los diarios, cuya
+     * siguiente cuota siempre es mañana). Con cuotas de hoy o atrasadas nunca está al día.
+     * $p: fila de listar_proximos_cobros.
+     */
+    public static function esta_al_dia($p){
+        $cuota = strtotime((string)($p->proxima_cuota_fecha ?? ''));
+        if (!$cuota || $cuota <= 0) return false;
+        $dias = (int)round(($cuota - strtotime(date('Y-m-d'))) / 86400);
+        return $dias > self::DIAS_PROXIMO_COBRO || ($dias > 0 && !empty($p->cuota_pagada_hoy));
     }
     public function listar_prestamo($id){
         try{

@@ -163,8 +163,7 @@ else                          { $ic_clase = 'ic-activo';    $ic_icono = 'fa-chec
                                 <?php if ($per->interes): ?>
                                     <small>
                                         S/ <?= number_format($per->interes->prestamo_renovacion_saldo_anterior, 2) ?>
-                                        + <?= floatval($per->interes->prestamo_renovacion_tasa) ?>%
-                                        (S/ <?= number_format($per->interes->prestamo_renovacion_interes, 2) ?>)
+                                        + S/ <?= number_format($per->interes->prestamo_renovacion_interes, 2) ?>
                                     </small>
                                 <?php else: ?>
                                     <small>Capital S/ <?= number_format($ic->capital, 2) ?> + interés S/ <?= number_format($ic->interes_monto, 2) ?></small>

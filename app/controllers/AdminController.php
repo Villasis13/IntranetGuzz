@@ -50,7 +50,13 @@ class AdminController{
             $amortizaciones_hoy = $this->cobros->amortizaciones_hoy($fecha)->total;
 
             $actualizar_clientes = $this->clientes->listar_clientes_actualizar();
-            $proximos_cobros = $this->cobros->listar_proximos_cobros();
+            // Dos cuadros: lo que toca cobrar (atrasado, hoy o en los próximos días) y los que están al día
+            $proximos_cobros = array();
+            $cobros_al_dia   = array();
+            foreach ($this->cobros->listar_proximos_cobros() as $cobro) {
+                if (Cobros::esta_al_dia($cobro)) $cobros_al_dia[] = $cobro;
+                else $proximos_cobros[] = $cobro;
+            }
 
 
             require _VIEW_PATH_ . 'header.php';

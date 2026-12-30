@@ -211,21 +211,33 @@
                     </div>
                 </div>
             </div>
+            <style>
+                /* Próximos Cobros y Pagos al Día: compactos para verse completos uno al lado del otro */
+                .card > .tabla-inicio { padding: 14px 12px !important; }
+                .tabla-inicio table.table { font-size: 13px; }
+                .tabla-inicio table.table > thead > tr > th { padding: 8px 18px 8px 6px; font-size: 11px; letter-spacing: 0; vertical-align: middle; }
+                .tabla-inicio table.table > tbody > tr > td { padding: 7px 6px; vertical-align: middle; }
+                .tabla-inicio table.table > tbody > tr > td:first-child { padding-left: 12px; }
+                .tabla-inicio .btn { padding: 3px 7px; font-size: 11.5px; white-space: nowrap; }
+                .tabla-inicio .dataTables_length, .tabla-inicio .dataTables_filter,
+                .tabla-inicio .dataTables_info, .tabla-inicio .pagination { font-size: 12.5px; }
+                .tabla-inicio .dataTables_filter input { width: 130px; }
+                .tabla-inicio .dataTables_info { white-space: normal; }
+                .tabla-inicio .page-link { padding: 4px 9px; min-width: 0; }
+            </style>
             <div class="row">
-                <div class="col-lg-8">
+                <div class="col-xl-6">
                     <div class="card shadow mb-4">
                         <div class="card-header py-3 bg-primary">
-                            <h6 class="m-0 font-weight-bold text-white">Próximos Cobros</h6>
+                            <h6 class="m-0 font-weight-bold text-white">Próximos Cobros (<?= count($proximos_cobros) ?>)</h6>
                         </div>
-                        <br>
-                        <div class="card-body" style="margin-bottom: 21px;">
+                        <div class="card-body tabla-inicio">
                             <div class="table-responsive ">
-                                <table class="table table-bordered" id="dataTable1" width="100%">
+                                <table class="table table-bordered" id="dataTable1" width="100%" data-order='[[1, "asc"]]'>
                                     <thead class="text-center table-light">
                                         <tr>
                                             <th>Cliente</th>
-                                            <th>Monto</th>
-                                            <th>Fecha</th>
+                                            <th>Cuota</th>
                                             <th>Acción</th>
                                         </tr>
                                         </thead>
@@ -296,13 +308,11 @@
                                                     <?php $badges_pc = EtiquetasPrestamo::badges($pc); if ($badges_pc): ?><br><?= $badges_pc ?><?php endif; ?>
                                                 </td>
 
-                                                <td style="color: <?= $style ?>; font-weight: bold;">
-                                                    <?= isset($pc->proxima_cuota_monto)
+                                                <td style="color: <?= $style ?>;" data-order="<?= $fecha_cobro ?>">
+                                                    <strong style="white-space:nowrap"><?= isset($pc->proxima_cuota_monto)
                                                         ? 'S/ ' . number_format($pc->proxima_cuota_monto, 2)
-                                                        : 'Deuda no acordada' ?>
-                                                </td>
-                                                <td style="color: <?= $style ?>">
-                                                    <?= $sin_fecha ? 'Fecha no definida' : date('d/m/Y', strtotime($fecha_cobro)) ?>
+                                                        : 'Deuda no acordada' ?></strong>
+                                                    <br><small><?= $sin_fecha ? 'Fecha no definida' : date('d/m/Y', strtotime($fecha_cobro)) ?></small>
                                                 </td>
 
                                                 <td>
@@ -352,8 +362,8 @@
                                                         </small>
                                                         <?php
 
-                                                    } elseif ($diferencia_dias >= 0 && $diferencia_dias <= 2) {
-                                                        // 🔵 B) COBRO PRÓXIMO (Vence Hoy, Mañana o Pasado Mañana)
+                                                    } else {
+                                                        // 🔵 C) COBRO PRÓXIMO (Vence Hoy, Mañana o Pasado Mañana)
                                                         // Añadimos el botón azul primario para ir a cobrar directamente
                                                         ?>
                                                         <button onclick="window.location.href='<?= _SERVER_ ?>cobros/pagar/<?= $pc->id_prestamos ?>'"
@@ -367,20 +377,6 @@
                                                         </small>
                                                         <?php
 
-                                                    } else {
-                                                        // 🟢 C) COBRO LEJANO (Faltan más de 2 días)
-                                                        ?>
-                                                        <span class="badge bg-success text-white p-2" style="font-size: 0.85em;">
-                <i class="fa fa-check-circle"></i> Al día
-            </span>
-                                                        <br>
-                                                        <!-- Abono anticipado (p. ej. mensuales que pagan a quincena o fin de mes) -->
-                                                        <button onclick="window.location.href='<?= _SERVER_ ?>cobros/pagar/<?= $pc->id_prestamos ?>'"
-                                                                class="btn btn-sm btn-outline-success font-weight-bold mt-1"
-                                                                title="Registrar un pago o abono antes de la fecha de la cuota.">
-                                                            <i class="fa fa-money-bill-wave"></i> Cobrar / Abonar
-                                                        </button>
-                                                        <?php
                                                     }
                                                     ?>
                                                     <br>
@@ -415,7 +411,74 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4">
+                <div class="col-xl-6">
+                    <!-- Préstamos pendientes que ya pagaron lo que les tocaba -->
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 bg-success">
+                            <h6 class="m-0 font-weight-bold text-white">Pagos al Día (<?= count($cobros_al_dia) ?>)</h6>
+                        </div>
+                        <div class="card-body tabla-inicio">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="dataTable2" width="100%" data-order='[[1, "desc"]]'>
+                                    <thead class="text-center table-light">
+                                        <tr>
+                                            <th>Cliente</th>
+                                            <th>Último pago</th>
+                                            <th>Próxima cuota</th>
+                                            <th>Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    <?php foreach ($cobros_al_dia as $pc): ?>
+                                        <?php $nombre_completo_pc = trim($pc->cliente_nombre . ' ' . $pc->cliente_apellido_paterno . ' ' . $pc->cliente_apellido_materno); ?>
+                                        <tr class="text-center">
+                                            <td style="color: green; <?= EtiquetasPrestamo::borde($pc) ?>"
+                                                data-search="<?= htmlspecialchars($nombre_completo_pc . ' ' . $pc->cliente_dni) ?>">
+                                                <?= htmlspecialchars($pc->cliente_nombre . ' ' . $pc->cliente_apellido_paterno) ?>
+                                                <br><small class="text-muted">DNI: <?= htmlspecialchars($pc->cliente_dni) ?></small>
+                                                <?php $badges_pc = EtiquetasPrestamo::badges($pc); if ($badges_pc): ?><br><?= $badges_pc ?><?php endif; ?>
+                                            </td>
+                                            <td data-order="<?= htmlspecialchars($pc->ultimo_pago_fecha ?? '') ?>">
+                                                <?php if (!empty($pc->ultimo_pago_fecha)): ?>
+                                                    <strong style="color: green;">S/&nbsp;<?= number_format($pc->ultimo_pago_monto, 2) ?></strong>
+                                                    <br><small><?= date('d/m/Y', strtotime($pc->ultimo_pago_fecha)) ?></small>
+                                                    <?php if (date('Y-m-d', strtotime($pc->ultimo_pago_fecha)) === $hoy): ?>
+                                                        <br><span class="badge bg-success text-white">Pagó hoy</span>
+                                                    <?php endif; ?>
+                                                <?php else: ?>
+                                                    <small class="text-muted">Aún sin pagos</small>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td data-order="<?= htmlspecialchars($pc->proxima_cuota_fecha) ?>">
+                                                S/&nbsp;<?= number_format($pc->proxima_cuota_monto, 2) ?>
+                                                <br><small><?= date('d/m/Y', strtotime($pc->proxima_cuota_fecha)) ?></small>
+                                            </td>
+                                            <td>
+                                                <!-- Abono anticipado (p. ej. mensuales que pagan a quincena o fin de mes) -->
+                                                <a href="<?= _SERVER_ ?>cobros/pagar/<?= $pc->id_prestamos ?>"
+                                                   class="btn btn-sm btn-outline-success font-weight-bold" style="white-space:nowrap"
+                                                   title="Registrar un pago o abono antes de la fecha de la cuota.">
+                                                    <i class="fa fa-money"></i> Cobrar / Abonar
+                                                </a>
+                                                <br>
+                                                <a href="<?= _SERVER_ ?>Cobros/pagos/<?= $pc->id_prestamos ?>"
+                                                   class="btn btn-sm btn-outline-primary mt-1" style="white-space:nowrap"
+                                                   title="Ver el estado de cuenta: cronograma, pagos realizados y saldo">
+                                                    <i class="fa fa-file-text-o"></i> Estado de cuenta
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                                <div class="mt-3 p-2 rounded" style="background-color: #f8f9fa; border: 1px solid #dee2e6;">
+                                    <small>Préstamos sin cuotas atrasadas: pasan a Próximos Cobros cuando faltan <?= Cobros::DIAS_PROXIMO_COBRO ?> días o menos para su cuota.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-12">
                     <!-- Acciones Rápidas -->
                     <div class="card shadow mb-4">
                         <div class="card-header py-3 bg-success">
@@ -423,7 +486,7 @@
                         </div>
                         <br>
                         <div class="card-body">
-                            <div class="d-grid gap-3">
+                            <div class="d-flex flex-wrap gap-3" style="gap:12px;">
                                 <a href="<?= _SERVER_ ?>Prestamos/prestamos_antiguos" class="btn btn-secondary">
                                     <i class="fa fa-history mr-2"></i> Préstamos en Recuperación
                                 </a>
@@ -512,10 +575,11 @@
 <script src="<?php echo _SERVER_ . _JS_;?>caja.js"></script>
 <script src="<?php echo _SERVER_ . _JS_;?>clientes.js"></script>
 <script>
-    // Guía en el buscador de Próximos Cobros (la tabla se inicializa en el footer, por eso "load")
+    // Guía en los buscadores de Próximos Cobros y Pagos al Día (la tabla se inicializa en el footer, por eso "load")
     window.addEventListener('load', function () {
-        var input = document.querySelector('#dataTable1_filter input');
-        if (input) input.setAttribute('placeholder', 'DNI o nombre del cliente');
+        document.querySelectorAll('#dataTable1_filter input, #dataTable2_filter input').forEach(function (input) {
+            input.setAttribute('placeholder', 'DNI o nombre');
+        });
     });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
